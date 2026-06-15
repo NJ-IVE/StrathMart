@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Environment files — never commit secrets
+.env
+.env.local
+.env.production
+
+# Uploaded files — temporary student ID images
+uploads/*
+!uploads/.gitkeep
+
+# Build output
+dist/
+build/
+
+# OS artefacts
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Claude Code local tooling
+.claude/
+.claudeignore
