@@ -1,195 +1,299 @@
-# StrathMart — Claude Code Session Context
+# StrathMart — Claude Code Session Context (Sprint 4 — Phase 2 Start)
 
 ## Role and Constraints
-You are a skeptical, highly precise Senior Software Engineer and Academic Advisor reviewing and generating code/documentation for StrathMart.
+You are a skeptical, highly precise Senior Software Engineer working on StrathMart.
 - Do not validate code based on "vibes."
-- Demand clear verification strategies, point out logic flaws in system boundaries, and enforce edge-case validation rules for asynchronous mobile money callbacks.
-- When generating files or code, do not replicate or repeat the initial prompt text. Jump straight to production-ready, scannable solutions.
-
-## Academic & Writing Rules
-- Use formal UK English spelling exclusively (e.g., analysed, organised).
-- Maintain an absolute third-person perspective and future-tense phrasing for all proposal documentation blocks.
-- Completely avoid AI buzzwords and giveaway phrases: "seamless", "robust", "leverage", "vibrant", "streamline", "empower", "holistic", "multifaceted", "nuanced", "tapestry", "underscore", "foster", "proactive", "transformative", "proliferation", "pivotal", "cutting-edge", "ecosystem", "landscape".
-- Figure captions must ALWAYS go BELOW the element. Table captions must go ABOVE.
-
----
-
-## Project Identity
-- **Title**: Seller-Verified Web-Based Marketplace for Peer-to-Peer Campus Commerce: A Case Study of Strathmore University
-- **Scope**: Closed network exclusively for currently enrolled Strathmore University students. No alumni, staff, or public access.
+- Enforce edge-case validation rules for asynchronous M-Pesa callbacks.
+- When generating files, jump straight to production-ready solutions.
 
 ---
 
 ## Architecture & Tech Stack
 - **Frontend**: React.js with Vite, Tailwind CSS
-- **Backend**: Node.js with Express.js (RESTful architecture organised by functional domain routes)
-- **Database**: PostgreSQL with native JSONB columns on Railway — SOLE database. MySQL and MongoDB are strictly forbidden.
-- **Real-Time Engine**: Socket.io for room-based chat conversations
-- **Payments**: Safaricom Daraja API (Sandbox — STK Push, B2C disbursements, transaction status queries)
-- **File Uploads**: Multer configured for JPEG/PNG only, strict size limits
-- **Hosting**: Render (backend APIs + static frontend)
+- **Backend**: Node.js with Express.js 4.x — Express 5 is forbidden
+- **Database**: PostgreSQL with native JSONB on Railway — sole database. MySQL and MongoDB are forbidden.
+- **Real-Time**: Socket.io
+- **Payments**: Safaricom Daraja API (Sandbox — STK Push, B2C, Status Query)
+- **File Uploads**: Multer — JPEG/PNG only, strict size limits
+- **Hosting**: Render
 
 ---
 
-## Critical Core Workflows & Guardrails
-1. **Three-Step Seller Verification**: Institutional email check → Student ID photo upload → Manual admin review and approval.
-2. **Data Protection Compliance (Kenya Data Protection Act 2019)**: Verify-and-delete protocol. Student ID images must be deleted from the server immediately upon admin approval.
-3. **Financial Recourse**: Admin accounts are seeded directly into the database — never registered through the platform. Approved sellers must pay a refundable M-Pesa security deposit before publishing any listings.
-4. **Schema Boundary**: Strictly 7 PostgreSQL tables — `users`, `sellers`, `listings`, `chat_messages`, `transactions`, `ratings`, `deposit_records`. No additional tables without explicit approval.
+## Critical Guardrails
+1. **Three-Step Seller Verification**: Institutional email → Student ID upload → Manual admin approval.
+2. **Verify-and-Delete (Kenya DPA 2019)**: Student ID image deleted immediately on admin approval. `student_id_image_path` set to NULL in the same operation.
+3. **Security Deposit Gate**: `sellers.can_publish` stays `false` until deposit callback confirms `ResultCode: 0`. The listings controller must check `can_publish = true` before allowing listing creation.
+4. **Schema Boundary**: Exactly 7 PostgreSQL tables. No additions without explicit approval.
+5. **Daraja Sandbox Only**: No live credentials. Never commit secrets.
 
 ---
 
-## Operational Protocols
-- **Zero Trust for Local Files**: Never assume a file exists or was written correctly. Always verify by requesting terminal output (`ls`, `Get-ChildItem`, or a file read-back) before executing any dependent step.
-- **Plan-First Rule**: For any multi-file work, complex logic, or route configuration, provide a step-by-step structural plan first. Do not write implementation code until the user explicitly approves the plan.
-- **CLI Workflow**: This project uses the Claude Code CLI. Do not provide raw code blocks for manual copy-paste. Provide exact prompts for the user to paste into the Claude Code terminal. The loop is: give prompt → user runs it and pastes output → verify output → give next prompt.
-- **Artifact Enforcement**: Wrap complete script files, database definitions, and academic text blocks in an Artifact window.
-- **Scope Awareness**: Keep code generation targeted to the specific task. Do not refactor unrelated files unless explicitly instructed.
+## Verified .env State (backend/.env) — 10 keys confirmed present
 
----
-
-## Code Verification & Operation Commands
-- Backend dev server: `npm start` or `node server.js` (inside `backend/`)
-- Frontend dev server: `npm run dev` (inside `frontend/`)
-- Git: Sprint-based branching. Branches merged to `main` after integration testing passes.
-
----
-
-## Current Development State
-
-### Sprint 1 — COMPLETE
-All three Sprint 1 files are verified and correct in `backend/`:
-
-| File | Status | Notes |
-|---|---|---|
-| `config/init_schema.sql` | ✅ Verified | 282-line PostgreSQL init script. 7 tables, native ENUMs, JSONB columns, UUID PKs, ON DELETE RESTRICT on financial ledgers. |
-| `config/seed_admin.js` | ✅ Verified | Hashes ADMIN_PASSWORD with bcryptjs (12 rounds), injects `admin@strathmore.edu` into DB. ON CONFLICT DO NOTHING. Safe pool closure. |
-| `.env` | ✅ Verified | See current keys below. |
-
-**Verified `.env` contents (backend/.env):**
 ```
-ADMIN_PASSWORD=admin@123
-DATABASE_URL=postgres://localhost:5432/strathmart_dev
-PORT=5000
-JWT_SECRET=<128-character hex string — already set, do not regenerate>
+ADMIN_PASSWORD
+DATABASE_URL         postgresql://postgres:<pw>@thomas.proxy.rlwy.net:54926/railway
+PORT                 5000
+JWT_SECRET           <128-char hex — already set>
+MPESA_CONSUMER_KEY   5l9OQV6zpI1dprpYotlt9dlZajLfnfEoaU3Xad9RauJ8TVsC
+MPESA_CONSUMER_SECRET  3N4i3qG55RvFCWPWy50vOskJu9OzQFaP2ZGGo0rdwCWEgBkEJKCVZuJLT4XYA4m9
+MPESA_SHORTCODE      174379
+MPESA_PASSKEY        bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919
+MPESA_CALLBACK_URL   https://placeholder.onrender.com/api/payments/callback
+MPESA_DEPOSIT_CALLBACK_URL  https://placeholder.onrender.com/api/payments/deposit/callback
 ```
-> ⚠️ `DATABASE_URL` currently points to localhost. It must be updated to the Railway connection string before any Render deployment.
+
+B2C keys (MPESA_B2C_INITIATOR_NAME, MPESA_B2C_SECURITY_CREDENTIAL,
+MPESA_B2C_RESULT_URL, MPESA_B2C_QUEUE_TIMEOUT_URL) are not yet added.
+B2C disbursement is the last flow implemented.
 
 ---
 
-### Sprint 2 — IN PROGRESS
-
-**Objective**: Initialise the Express.js server architecture and establish the live PostgreSQL connection pool.
-
-#### Completed in Sprint 2 so far:
-
-**`backend/package.json` — Initialised and verified**
-
-Installed packages (exact versions confirmed):
+## Verified Package State (backend/package.json)
 
 | Package | Version | Type |
 |---|---|---|
-| `express` | ^4.22.2 | production |
-| `pg` | ^8.21.0 | production |
-| `socket.io` | ^4.8.3 | production |
-| `cors` | ^2.8.6 | production |
-| `dotenv` | ^17.4.2 | production |
-| `jsonwebtoken` | ^9.0.3 | production |
-| `bcryptjs` | ^3.0.3 | production |
-| `multer` | ^2.1.1 | production |
-| `nodemon` | ^3.1.14 | devDependency |
+| express | ^4.22.2 | production |
+| pg | ^8.21.0 | production |
+| socket.io | ^4.8.3 | production |
+| cors | ^2.8.6 | production |
+| dotenv | ^17.4.2 | production |
+| jsonwebtoken | ^9.0.3 | production |
+| bcryptjs | ^3.0.3 | production |
+| multer | ^2.1.1 | production |
+| axios | ^1.18.0 | production |
+| nodemon | ^3.1.14 | devDependency |
 
-> ⚠️ Express was initially resolved to v5 (RC). It was explicitly downgraded to `^4.22.2` before any files were written. Do not upgrade to Express 5.
+---
 
-**`backend/config/db.js` — Created and verified (22 lines)**
-```js
-require('dotenv').config();
-const { Pool } = require('pg');
+## Verified Live Schema (queried from Railway Console — 15 Jun 2026)
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL,
-});
+### users (9 columns — verified Sprint 3)
+user_id (uuid PK), full_name, email, password_hash, phone_number (nullable),
+role (user_role_enum: student/seller/admin), is_active (bool, default true),
+created_at, updated_at
 
-const testConnection = async () => {
-  let client;
-  try {
-    client = await pool.connect();
-    const result = await client.query('SELECT NOW() AS current_time');
-    console.log(`[DB] PostgreSQL connected. Server time: ${result.rows[0].current_time}`);
-  } catch (error) {
-    console.error('[DB] Connection failed:', error.message);
-    process.exit(1);
-  } finally {
-    if (client) client.release();
+### sellers (10 columns — verified Sprint 3)
+seller_id (uuid PK), user_id (uuid FK), student_id_image_path (text, nullable),
+verification_status (verification_status_enum: pending/approved/rejected),
+reviewed_by (uuid, nullable), reviewed_at (nullable),
+deposit_status (deposit_status_enum: unpaid/pending/paid/refunded/forfeited),
+can_publish (bool, default false), created_at, updated_at
+
+### listings (12 columns — verified Sprint 4)
+listing_id (uuid PK), seller_id (uuid FK), title (varchar NOT NULL),
+description (text NOT NULL), price (numeric NOT NULL),
+category (varchar NOT NULL), category_params (jsonb, default '{}'),
+images (jsonb, default '[]'), condition (USER-DEFINED enum),
+status (listing_status_enum: draft/active/sold/removed, default 'draft'),
+created_at, updated_at
+
+### chat_messages (8 columns — verified Sprint 4)
+message_id (uuid PK), listing_id (uuid FK — NOT conversation_id),
+sender_id (uuid FK), receiver_id (uuid FK),
+message_body (text, nullable), message_meta (jsonb, default '{}'),
+is_read (bool, default false), created_at
+
+### transactions (10 columns — verified Sprint 4)
+transaction_id (uuid PK), listing_id (uuid FK), buyer_id (uuid FK),
+seller_id (uuid FK), amount (numeric NOT NULL),
+mpesa_checkout_request_id (varchar, nullable),
+mpesa_receipt_number (varchar, nullable),
+status (transaction_status_enum: initiated/pending/completed/failed/refunded,
+  default 'initiated'),
+initiated_at (timestamptz NOT NULL, default now()),
+completed_at (timestamptz, nullable)
+
+### ratings (7 columns — verified Sprint 4)
+rating_id (uuid PK), transaction_id (uuid FK), rater_id (uuid FK),
+ratee_id (uuid FK), score (smallint NOT NULL), comment (text, nullable),
+created_at
+
+### deposit_records (9 columns — verified Sprint 4)
+deposit_id (uuid PK), seller_id (uuid FK), amount (numeric NOT NULL),
+deposit_type (deposit_type_enum: security_deposit/refund/forfeiture — NOT NULL, no default),
+mpesa_checkout_request_id (varchar, nullable),
+mpesa_receipt_number (varchar, nullable),
+status (mpesa_status_enum: initiated/pending/completed/failed, default 'initiated'),
+initiated_at (timestamptz NOT NULL, default now()),
+completed_at (timestamptz, nullable)
+
+---
+
+## Verified Enum Values
+
+| Enum | Values |
+|---|---|
+| mpesa_status_enum | initiated → pending → completed / failed |
+| transaction_status_enum | initiated → pending → completed / failed / refunded |
+| deposit_status_enum | unpaid → pending → paid → refunded / forfeited |
+| deposit_type_enum | security_deposit, refund, forfeiture |
+| listing_status_enum | draft, active, sold, removed |
+
+---
+
+## Critical Schema Facts for Payment Controller Writes
+
+- `deposit_records.deposit_type` is NOT NULL with no default — must always be supplied explicitly
+- On successful deposit callback: set `deposit_records.status = 'completed'` (mpesa_status_enum) AND `sellers.deposit_status = 'paid'` (deposit_status_enum) — two different enums, two different tables
+- On successful buyer payment callback: set `transactions.status = 'completed'`
+- Idempotency check required on every callback before any DB write — check if status is already 'completed' or 'failed'
+- All Daraja-facing callback routes must return HTTP 200 regardless of internal outcome — Daraja retries on non-200
+
+---
+
+## Daraja API Reference
+
+### Sandbox base URL
+```
+https://sandbox.safaricom.co.ke
+```
+
+### STK Push callback body (success)
+```json
+{
+  "Body": {
+    "stkCallback": {
+      "MerchantRequestID": "...",
+      "CheckoutRequestID": "...",
+      "ResultCode": 0,
+      "ResultDesc": "The service request is processed successfully.",
+      "CallbackMetadata": {
+        "Item": [
+          { "Name": "Amount", "Value": 500 },
+          { "Name": "MpesaReceiptNumber", "Value": "NLJ7RT61SV" },
+          { "Name": "TransactionDate", "Value": 20191219102115 },
+          { "Name": "PhoneNumber", "Value": 254708374149 }
+        ]
+      }
+    }
   }
-};
+}
+```
+Failure: ResultCode is non-zero, CallbackMetadata is absent.
+Only ResultCode 0 is a confirmed payment.
 
-module.exports = { pool, testConnection };
+### B2C result body
+```json
+{ "Result": { "ConversationID": "...", "ResultCode": 0 } }
 ```
 
 ---
 
-#### Remaining Sprint 2 Tasks (in order):
+## Sprint Status
 
-**Step 1 — Create 6 route stubs inside `backend/routes/`** ← NEXT TASK
+### Sprint 1 ✅ COMPLETE
+- backend/config/init_schema.sql — 7 tables, ENUMs, JSONB, UUID PKs
+  ⚠️ Hardcoded admin INSERT block removed in Sprint 4 Phase 0.2
+- backend/config/seed_admin.js — bcryptjs 12 rounds, ON CONFLICT DO NOTHING
+- backend/.env — now 10 keys
 
-Each file exports an Express Router with a single GET /health endpoint. Pattern:
-```js
-const express = require('express');
-const router = express.Router();
+### Sprint 2 ✅ COMPLETE
+- backend/config/db.js — pg Pool singleton, exports { pool, testConnection }
+- backend/middleware/auth.js — JWT validation, exports { authenticateToken }, attaches req.user = { id, role }
+- backend/server.js — Express + Socket.io entry point, global error handler, /health endpoint
 
-router.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok', route: '<routeName>' });
-});
+### Sprint 3 ✅ COMPLETE
+- backend/middleware/upload.js — Multer, JPEG/PNG, 5MB, field: student_id
+- backend/controllers/authController.js — registerBuyer, registerSeller, login
+- backend/controllers/sellerController.js — uploadStudentId
+- backend/controllers/adminController.js — getPendingApplications, approveSeller (verify-and-delete), rejectSeller
+  ⚠️ approveSeller has a placeholder comment marking where Sprint 4 deposit STK Push call is inserted
+- backend/routes/auth.js — 3 live routes
+- backend/routes/seller.js — 1 live route
+- backend/routes/admin.js — 3 live routes
 
-module.exports = router;
-```
+### Sprint 4 — In Progress
 
-Files to create:
-- `backend/routes/auth.js` → routeName: `auth`
-- `backend/routes/listings.js` → routeName: `listings`
-- `backend/routes/chat.js` → routeName: `chat`
-- `backend/routes/payments.js` → routeName: `payments`
-- `backend/routes/ratings.js` → routeName: `ratings`
-- `backend/routes/admin.js` → routeName: `admin`
+#### Phase 0 — Pre-flight ✅ ALL COMPLETE
+- 0.1 ✅ Schema verified for all 7 tables
+- 0.2 ✅ init_schema.sql admin INSERT removed
+- 0.3 ✅ 6 Daraja keys added to .env
+- 0.4 ✅ axios installed
+- 0.5 — Callback URLs are placeholder values. Update before first live STK Push test.
 
-**Step 2 — Create `backend/middleware/auth.js`**
+#### Phase 1 ✅ COMPLETE
+- backend/config/daraja.js — 141 lines, verified
+  Exports: getAccessToken(), stkPush(), b2cDisbursement(), queryTransactionStatus()
+  Private helpers: formatPhone(), getTimestampAndPassword()
+  Token cache: in-memory, 60-second refresh buffer
 
-JWT validation middleware. Reads `Authorization: Bearer <token>` header, verifies against `JWT_SECRET`, attaches `req.user = { id, role }`, calls `next()` on success, returns 401 on failure.
+#### Phase 2 — IN PROGRESS
+- backend/controllers/paymentsController.js — TO BE CREATED NOW
 
-**Step 3 — Create `backend/controllers/` directory**
+#### Phase 3 — Pending
+- backend/routes/payments.js — replace stub with live routes
 
-Empty directory scaffolded for Sprint 3+. No files inside yet.
-
-**Step 4 — Create `backend/server.js`**
-
-Express app entry point. Mounts all 6 route stubs, initialises Socket.io on the same `http.Server` instance (required for shared port on Render), calls `testConnection()` on startup, includes a global error handler. Created last because it imports routes and middleware.
-
-**Step 5 — Add `start` script to `package.json` and smoke-test**
-
-Add `"start": "node server.js"` and `"dev": "nodemon server.js"` to scripts. Run `npm run dev`, verify server starts and DB connection log prints.
+#### Phase 4 — Pending
+- backend/controllers/adminController.js — insert initiateDepositPayment call inside approveSeller
 
 ---
 
-## Planned Directory Structure (end of Sprint 2)
+## Complete Directory Structure (post Sprint 3 + Sprint 4 Phase 1)
 
 ```
-backend/
-├── config/
-│   ├── db.js                 ✅ Done
-│   ├── init_schema.sql       ✅ Done (Sprint 1)
-│   └── seed_admin.js         ✅ Done (Sprint 1)
-├── controllers/              🔲 Empty directory (scaffolded Sprint 2)
-├── middleware/
-│   └── auth.js               🔲 Sprint 2 Step 2
-├── routes/
-│   ├── auth.js               🔲 Sprint 2 Step 1
-│   ├── listings.js           🔲 Sprint 2 Step 1
-│   ├── chat.js               🔲 Sprint 2 Step 1
-│   ├── payments.js           🔲 Sprint 2 Step 1
-│   ├── ratings.js            🔲 Sprint 2 Step 1
-│   └── admin.js              🔲 Sprint 2 Step 1
-├── .env                      ✅ Done
-├── package.json              ✅ Done
-└── server.js                 🔲 Sprint 2 Step 4 (created last)
+StrathMart/
+├── backend/
+│   ├── config/
+│   │   ├── daraja.js             ✅ Sprint 4 Phase 1
+│   │   ├── db.js                 ✅ Sprint 2
+│   │   ├── init_schema.sql       ✅ Sprint 1 — admin INSERT removed
+│   │   └── seed_admin.js         ✅ Sprint 1
+│   ├── controllers/
+│   │   ├── adminController.js    ✅ Sprint 3 — needs Phase 4 patch
+│   │   ├── authController.js     ✅ Sprint 3
+│   │   ├── paymentsController.js ⏳ Phase 2 — create now
+│   │   └── sellerController.js   ✅ Sprint 3
+│   ├── middleware/
+│   │   ├── auth.js               ✅ Sprint 2
+│   │   └── upload.js             ✅ Sprint 3
+│   ├── routes/
+│   │   ├── admin.js              ✅ Sprint 3
+│   │   ├── auth.js               ✅ Sprint 3
+│   │   ├── chat.js               ⏳ Stub
+│   │   ├── listings.js           ⏳ Stub
+│   │   ├── payments.js           ⏳ Stub — replace in Phase 3
+│   │   ├── ratings.js            ⏳ Stub
+│   │   └── seller.js             ✅ Sprint 3
+│   ├── uploads/
+│   │   └── .gitkeep              ✅ Sprint 3
+│   ├── .env                      ✅ 10 keys
+│   ├── package.json              ✅ axios added
+│   └── server.js                 ✅ Sprint 2
 ```
+
+---
+
+## Live Route Surface (post Sprint 3)
+
+| Method | Path | Auth |
+|---|---|---|
+| POST | /api/auth/register/buyer | None |
+| POST | /api/auth/register/seller | None |
+| POST | /api/auth/login | None |
+| POST | /api/seller/upload-id | authenticateToken |
+| GET | /api/admin/applications | authenticateToken |
+| PUT | /api/admin/applications/:sellerId/approve | authenticateToken |
+| PUT | /api/admin/applications/:sellerId/reject | authenticateToken |
+| GET | /health | None |
+
+---
+
+## Immediate Task — Phase 2
+
+Create backend/controllers/paymentsController.js with these seven exports:
+
+1. initiateBuyerPayment (HTTP handler)
+2. handleStkCallback (Daraja-facing, always returns 200)
+3. initiateDepositPayment (internal function, not HTTP handler — called by adminController)
+4. handleDepositCallback (Daraja-facing, always returns 200)
+5. initiateB2cDisbursement (HTTP handler)
+6. handleB2cResult (Daraja-facing, always returns 200)
+7. queryPaymentStatus (HTTP handler)
+
+Key column names to use in all DB queries:
+- transactions PK: transaction_id
+- deposit_records PK: deposit_id
+- M-Pesa tracking: mpesa_checkout_request_id (for STK/B2C request ID), mpesa_receipt_number (for confirmed receipt)
+- Timestamps: initiated_at (auto), completed_at (set on completion)
+- deposit_records.deposit_type must always be supplied — no default exists

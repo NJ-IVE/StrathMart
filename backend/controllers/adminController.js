@@ -1,6 +1,7 @@
 const path = require('path');
 const fs = require('fs');
 const { pool } = require('../config/db');
+const { initiateDepositPayment } = require('./paymentsController');
 
 exports.getPendingApplications = async (req, res) => {
   try {
@@ -68,6 +69,13 @@ exports.approveSeller = async (req, res) => {
        WHERE seller_id = $2`,
       [req.user.id, sellerId]
     );
+
+    try {
+      await initiateDepositPayment(sellerId);
+    } catch (depositErr) {
+      console.error('[approveSeller] Deposit STK Push failed:', depositErr.message);
+      // Approval stands — seller is verified. Admin must manually retry the deposit trigger.
+    }
 
     return res.status(200).json({ message: 'Seller approved. Identification document deleted.' });
   } catch (err) {

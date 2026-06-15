@@ -304,24 +304,3 @@ CREATE TABLE deposit_records (
 
 CREATE INDEX idx_deposit_records_seller_id ON deposit_records (seller_id);
 CREATE INDEX idx_deposit_records_status    ON deposit_records (status);
-
-
--- -----------------------------------------------------------------------------
--- 9. Admin Seed
--- Administrator account inserted directly. The password_hash below is a
--- bcrypt placeholder — replace with a live hash before deploying to Railway.
--- The public registration endpoint must never accept role = 'admin'.
--- -----------------------------------------------------------------------------
-INSERT INTO users (
-    full_name,
-    email,
-    password_hash,
-    phone_number,
-    role
-) VALUES (
-    'StrathMart Administrator',
-    'admin@strathmore.edu',
-    '$2b$12$REPLACE_WITH_BCRYPT_HASH_BEFORE_DEPLOY',
-    '+254700000000',
-    'admin'
-);
