@@ -36,6 +36,10 @@ const getTimestampAndPassword = () => {
 };
 
 exports.getAccessToken = async () => {
+  if (process.env.MPESA_TEST_TOKEN) {
+    return process.env.MPESA_TEST_TOKEN;
+  }
+
   if (tokenCache.accessToken && Date.now() < tokenCache.expiresAt - 60000) {
     return tokenCache.accessToken;
   }
