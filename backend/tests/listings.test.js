@@ -1,11 +1,11 @@
 const axios = require('axios');
 
 const BASE_URL = 'http://localhost:5000';
-const LISTING_ID = 'c17957f6-3eea-4ed6-bb76-2fc7d79592ca';
 
 (async () => {
   try {
     let token;
+    let listingId;
 
     // Step 1 — Login as Brian
     console.log('\n[Test 1] Login as Brian');
@@ -21,11 +21,37 @@ const LISTING_ID = 'c17957f6-3eea-4ed6-bb76-2fc7d79592ca';
       process.exit(1);
     }
 
-    // Step 2 — Publish the listing (draft → active)
-    console.log('\n[Test 2] Publish listing (draft → active)');
+    // Step 2 — Create fresh listing
+    console.log('\n[Test 2] Create fresh listing');
+    try {
+      const res = await axios.post(
+        BASE_URL + '/api/listings',
+        {
+          title: 'Idempotent Test Listing',
+          description: 'Auto-created by test runner — safe to remove',
+          price: 500,
+          category: 'books',
+          condition: 'used',
+        },
+        { headers: { Authorization: 'Bearer ' + token } }
+      );
+      if (res.status === 201) {
+        listingId = res.data.listing.listing_id;
+        console.log('PASS', { listingId });
+      } else {
+        console.log('FAIL — unexpected status:', res.status, res.data);
+        process.exit(1);
+      }
+    } catch (err) {
+      console.log('FAIL', err.response?.data || err.message);
+      process.exit(1);
+    }
+
+    // Step 3 — Publish the listing (draft → active)
+    console.log('\n[Test 3] Publish listing (draft → active)');
     try {
       const res = await axios.patch(
-        `${BASE_URL}/api/listings/${LISTING_ID}/status`,
+        `${BASE_URL}/api/listings/${listingId}/status`,
         { status: 'active' },
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -38,8 +64,8 @@ const LISTING_ID = 'c17957f6-3eea-4ed6-bb76-2fc7d79592ca';
       console.log('FAIL', err.response?.data || err.message);
     }
 
-    // Step 3 — Public feed now shows it
-    console.log('\n[Test 3] Public feed shows active listing');
+    // Step 4 — Public feed now shows it
+    console.log('\n[Test 4] Public feed shows active listing');
     try {
       const res = await axios.get(BASE_URL + '/api/listings');
       if (res.status === 200 && res.data.listings.length >= 1) {
@@ -51,11 +77,11 @@ const LISTING_ID = 'c17957f6-3eea-4ed6-bb76-2fc7d79592ca';
       console.log('FAIL', err.response?.data || err.message);
     }
 
-    // Step 4 — Invalid status transition (active → draft)
-    console.log('\n[Test 4] Invalid status transition (active → draft)');
+    // Step 5 — Invalid status transition (active → draft)
+    console.log('\n[Test 5] Invalid status transition (active → draft)');
     try {
       const res = await axios.patch(
-        `${BASE_URL}/api/listings/${LISTING_ID}/status`,
+        `${BASE_URL}/api/listings/${listingId}/status`,
         { status: 'draft' },
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -69,11 +95,11 @@ const LISTING_ID = 'c17957f6-3eea-4ed6-bb76-2fc7d79592ca';
       }
     }
 
-    // Step 5 — Invalid condition on PUT
-    console.log('\n[Test 5] Invalid condition on PUT');
+    // Step 6 — Invalid condition on PUT
+    console.log('\n[Test 6] Invalid condition on PUT');
     try {
       const res = await axios.put(
-        `${BASE_URL}/api/listings/${LISTING_ID}`,
+        `${BASE_URL}/api/listings/${listingId}`,
         { condition: 'ancient' },
         { headers: { Authorization: 'Bearer ' + token } }
       );
@@ -87,11 +113,11 @@ const LISTING_ID = 'c17957f6-3eea-4ed6-bb76-2fc7d79592ca';
       }
     }
 
-    // Step 6 — Soft delete (active → removed)
-    console.log('\n[Test 6] Soft delete listing');
+    // Step 7 — Soft delete (active → removed)
+    console.log('\n[Test 7] Soft delete listing');
     try {
       const res = await axios.delete(
-        `${BASE_URL}/api/listings/${LISTING_ID}`,
+        `${BASE_URL}/api/listings/${listingId}`,
         { headers: { Authorization: 'Bearer ' + token } }
       );
       if (res.status === 200) {
@@ -103,10 +129,10 @@ const LISTING_ID = 'c17957f6-3eea-4ed6-bb76-2fc7d79592ca';
       console.log('FAIL', err.response?.data || err.message);
     }
 
-    // Step 7 — Confirm listing gone from public feed
-    console.log('\n[Test 7] Listing gone from public feed (expect 404)');
+    // Step 8 — Confirm listing is gone from public feed
+    console.log('\n[Test 8] Listing gone from public feed (expect 404)');
     try {
-      const res = await axios.get(`${BASE_URL}/api/listings/${LISTING_ID}`);
+      const res = await axios.get(`${BASE_URL}/api/listings/${listingId}`);
       console.log('FAIL — expected 404, got:', res.status);
     } catch (err) {
       const status = err.response?.status;
