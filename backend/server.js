@@ -24,6 +24,19 @@ app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'StrathMart API' });
 });
 
+app.get('/test-daraja', async (req, res) => {
+  try {
+    const daraja = require('./config/daraja');
+    const token = await daraja.getAccessToken();
+    return res.status(200).json({
+      oauth: 'OK',
+      token_preview: token.slice(0, 20) + '...'
+    });
+  } catch (err) {
+    return res.status(500).json({ oauth: 'FAILED', error: err.message });
+  }
+});
+
 app.use('/api/auth',     authRoutes);
 app.use('/api/listings', listingsRoutes);
 app.use('/api/chat',     chatRoutes);

@@ -47,7 +47,7 @@ exports.getAccessToken = async () => {
   try {
     const response = await axios.get(
       'https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials',
-      { headers: { Authorization: 'Basic ' + credentials } }
+      { headers: { Authorization: 'Basic ' + credentials, 'User-Agent': 'Mozilla/5.0 (compatible; StrathMart/1.0)' } }
     );
     tokenCache.accessToken = response.data.access_token;
     tokenCache.expiresAt = Date.now() + response.data.expires_in * 1000;
