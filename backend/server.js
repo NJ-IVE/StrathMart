@@ -36,6 +36,7 @@ app.use('/api/payments', paymentsRoutes);
 app.use('/api/ratings',  ratingsRoutes);
 app.use('/api/seller',   sellerRouter);
 app.use('/api/admin',    adminRoutes);
+app.use('/api/users', require('./routes/users'));
 
 app.use((err, req, res, next) => {
   console.error('[ERROR]', err.message);

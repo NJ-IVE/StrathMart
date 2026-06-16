@@ -59,6 +59,9 @@ export default function Navbar() {
               >
                 {user.full_name?.split(' ')[0]}
               </Link>
+              <Link to="/account" className="text-gray-600 hover:text-emerald-700 transition-colors text-xs">
+                Settings
+              </Link>
               {!showLogoutConfirm ? (
                 <button
                   onClick={() => setShowLogoutConfirm(true)}

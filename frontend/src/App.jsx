@@ -13,6 +13,7 @@ import ChatPage from './pages/ChatPage';
 import TransactionConfirmPage from './pages/TransactionConfirmPage';
 import UserProfilePage from './pages/UserProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import AccountSettingsPage from './pages/AccountSettingsPage';
 
 export default function App() {
   return (
@@ -53,6 +54,11 @@ export default function App() {
           <Route path="/admin" element={
             <ProtectedRoute roles={['admin']}>
               <AdminDashboardPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/account" element={
+            <ProtectedRoute>
+              <AccountSettingsPage />
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/" replace />} />
