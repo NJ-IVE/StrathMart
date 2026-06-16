@@ -116,7 +116,7 @@ exports.getListings = async (req, res) => {
       counter++;
     }
 
-    const query = `SELECT l.*, u.full_name AS seller_name
+    const query = `SELECT l.*, u.full_name AS seller_name, u.user_id AS seller_user_id, s.can_publish, s.verification_status
                    FROM listings l
                    JOIN sellers s ON l.seller_id = s.seller_id
                    JOIN users u ON s.user_id = u.user_id
@@ -136,7 +136,7 @@ exports.getListingById = async (req, res) => {
     const { listingId } = req.params;
 
     const result = await pool.query(
-      `SELECT l.*, u.full_name AS seller_name
+      `SELECT l.*, u.full_name AS seller_name, u.user_id AS seller_user_id, s.can_publish, s.verification_status
        FROM listings l
        JOIN sellers s ON l.seller_id = s.seller_id
        JOIN users u ON s.user_id = u.user_id
