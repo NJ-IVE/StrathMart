@@ -8,8 +8,8 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const storedToken = localStorage.getItem('strathmart_token');
-    const storedUser = localStorage.getItem('strathmart_user');
+    const storedToken = localStorage.getItem('strathmart_token') || sessionStorage.getItem('strathmart_token');
+    const storedUser = localStorage.getItem('strathmart_user') || sessionStorage.getItem('strathmart_user');
     if (storedToken && storedUser) {
       try {
         setToken(storedToken);
@@ -22,9 +22,10 @@ export function AuthProvider({ children }) {
     setLoading(false);
   }, []);
 
-  function login(newToken, userData) {
-    localStorage.setItem('strathmart_token', newToken);
-    localStorage.setItem('strathmart_user', JSON.stringify(userData));
+  function login(newToken, userData, rememberMe = true) {
+    const storage = rememberMe ? localStorage : sessionStorage;
+    storage.setItem('strathmart_token', newToken);
+    storage.setItem('strathmart_user', JSON.stringify(userData));
     setToken(newToken);
     setUser(userData);
   }
@@ -32,6 +33,8 @@ export function AuthProvider({ children }) {
   function logout() {
     localStorage.removeItem('strathmart_token');
     localStorage.removeItem('strathmart_user');
+    sessionStorage.removeItem('strathmart_token');
+    sessionStorage.removeItem('strathmart_user');
     setToken(null);
     setUser(null);
   }

@@ -28,6 +28,7 @@ export default function LandingPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -38,7 +39,7 @@ export default function LandingPage() {
     try {
       const res = await api.post('/api/auth/login', { email, password });
       const { token, user: userData } = res.data;
-      login(token, userData);
+      login(token, userData, rememberMe);
       if (userData.role === 'admin') {
         navigate('/admin');
       } else {
@@ -135,6 +136,16 @@ export default function LandingPage() {
                 className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
               />
             </div>
+
+            <label className="flex items-center gap-2 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 accent-emerald-700 rounded"
+              />
+              <span className="text-sm text-gray-600">Remember me</span>
+            </label>
 
             {error && (
               <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">

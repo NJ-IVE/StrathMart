@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 
 export default function Navbar() {
   const { user, role, logout } = useAuth();
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -57,12 +59,30 @@ export default function Navbar() {
               >
                 {user.full_name?.split(' ')[0]}
               </Link>
-              <button
-                onClick={handleLogout}
-                className="text-gray-500 hover:text-red-600 transition-colors"
-              >
-                Sign Out
-              </button>
+              {!showLogoutConfirm ? (
+                <button
+                  onClick={() => setShowLogoutConfirm(true)}
+                  className="text-gray-500 hover:text-red-600 transition-colors"
+                >
+                  Sign Out
+                </button>
+              ) : (
+                <span className="flex items-center gap-2 text-sm">
+                  <span className="text-gray-500">Sign out?</span>
+                  <button
+                    onClick={handleLogout}
+                    className="text-red-600 font-medium hover:underline"
+                  >
+                    Yes
+                  </button>
+                  <button
+                    onClick={() => setShowLogoutConfirm(false)}
+                    className="text-gray-400 hover:text-gray-600"
+                  >
+                    No
+                  </button>
+                </span>
+              )}
             </>
           )}
         </div>
