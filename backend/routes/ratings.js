@@ -1,8 +1,9 @@
 const express = require('express');
 const router = express.Router();
+const { authenticateToken } = require('../middleware/auth');
+const { submitRating, getUserRatings } = require('../controllers/ratingsController');
 
-router.get('/health', (req, res) => {
-  res.status(200).json({ status: 'ok', route: 'ratings' });
-});
+router.post('/', authenticateToken, submitRating);
+router.get('/:userId', getUserRatings);
 
 module.exports = router;

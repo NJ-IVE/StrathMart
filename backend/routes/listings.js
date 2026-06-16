@@ -10,6 +10,7 @@ const {
   updateListing,
   updateListingStatus,
   deleteListing,
+  getMyListings,
 } = require('../controllers/listingsController');
 
 const handleUpload = (req, res, next) => {
@@ -32,6 +33,7 @@ const handleUpload = (req, res, next) => {
 
 router.post('/',                    authenticateToken, handleUpload, createListing);
 router.get('/',                     getListings);
+router.get('/my',                   authenticateToken, getMyListings);
 router.get('/:listingId',           getListingById);
 router.put('/:listingId',           authenticateToken, updateListing);
 router.patch('/:listingId/status',  authenticateToken, updateListingStatus);

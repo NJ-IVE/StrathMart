@@ -307,3 +307,25 @@ exports.deleteListing = async (req, res) => {
     return res.status(500).json({ message: 'Server error.', error: err.message });
   }
 };
+
+exports.getMyListings = async (req, res) => {
+  try {
+    if (req.user.role !== 'seller') {
+      return res.status(403).json({ message: 'Only sellers may access this route.' });
+    }
+
+    const sellerId = await resolveCallerSellerId(req.user.id);
+    if (!sellerId) {
+      return res.status(403).json({ message: 'Seller account not found.' });
+    }
+
+    const result = await pool.query(
+      `SELECT * FROM listings WHERE seller_id = $1 ORDER BY created_at DESC`,
+      [sellerId]
+    );
+
+    return res.status(200).json({ listings: result.rows });
+  } catch (err) {
+    return res.status(500).json({ message: 'Server error.', error: err.message });
+  }
+};

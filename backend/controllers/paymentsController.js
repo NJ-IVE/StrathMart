@@ -96,7 +96,7 @@ exports.handleStkCallback = async (req, res) => {
     const { CheckoutRequestID, ResultCode, CallbackMetadata } = callback;
 
     const txResult = await pool.query(
-      'SELECT transaction_id, status FROM transactions WHERE mpesa_checkout_request_id = $1',
+      'SELECT transaction_id, status, listing_id, buyer_id FROM transactions WHERE mpesa_checkout_request_id = $1',
       [CheckoutRequestID]
     );
     if (!txResult.rows.length) {
@@ -127,6 +127,23 @@ exports.handleStkCallback = async (req, res) => {
          FROM transactions t
          WHERE listings.listing_id = t.listing_id AND t.transaction_id = $1`,
         [tx.transaction_id]
+      );
+
+      // Mark the most recent pending payment_request in this chat as accepted
+      await pool.query(
+        `UPDATE chat_messages
+         SET message_meta = message_meta || '{"offer_status": "accepted"}'::jsonb
+         WHERE message_id = (
+           SELECT message_id
+           FROM chat_messages
+           WHERE listing_id = $1
+             AND receiver_id = $2
+             AND message_meta->>'type' = 'payment_request'
+             AND message_meta->>'offer_status' = 'pending'
+           ORDER BY created_at DESC
+           LIMIT 1
+         )`,
+        [tx.listing_id, tx.buyer_id]
       );
     } else {
       await pool.query(
