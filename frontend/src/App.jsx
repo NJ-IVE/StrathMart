@@ -14,6 +14,8 @@ import TransactionConfirmPage from './pages/TransactionConfirmPage';
 import UserProfilePage from './pages/UserProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
 import AccountSettingsPage from './pages/AccountSettingsPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 
 export default function App() {
   return (
@@ -56,6 +58,8 @@ export default function App() {
               <AdminDashboardPage />
             </ProtectedRoute>
           } />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/account" element={
             <ProtectedRoute>
               <AccountSettingsPage />

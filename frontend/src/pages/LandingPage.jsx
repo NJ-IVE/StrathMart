@@ -110,6 +110,10 @@ export default function LandingPage() {
               <a href="/register/buyer" onClick={(e) => { e.preventDefault(); navigate('/register/buyer'); }} className="text-emerald-700 hover:underline">
                 Register as a buyer
               </a>
+              {' · '}
+              <a href="/forgot-password" onClick={(e) => { e.preventDefault(); navigate('/forgot-password'); }} className="text-gray-400 hover:text-emerald-700 hover:underline">
+                Forgot password?
+              </a>
             </p>
           </div>
 

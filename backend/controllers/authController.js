@@ -78,6 +78,8 @@ exports.registerSeller = async (req, res) => {
   }
 };
 
+const crypto = require('crypto');
+
 exports.login = async (req, res) => {
   try {
     const { email, phone_number, password } = req.body;
@@ -121,5 +123,72 @@ exports.login = async (req, res) => {
   } catch (err) {
     console.error('[login]', err);
     return res.status(500).json({ error: 'Login failed.' });
+  }
+};
+
+exports.forgotPassword = async (req, res) => {
+  const { email } = req.body;
+  if (!email) return res.status(400).json({ error: 'Email is required.' });
+  try {
+    const result = await pool.query(
+      'SELECT user_id FROM users WHERE email = $1 AND is_active = true',
+      [email.toLowerCase().trim()]
+    );
+    if (result.rows.length === 0) {
+      return res.status(200).json({ message: 'If that email exists, a reset code has been sent.' });
+    }
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    const expiry = new Date(Date.now() + 15 * 60 * 1000);
+    await pool.query(
+      'UPDATE users SET reset_token = $1, reset_token_expiry = $2 WHERE user_id = $3',
+      [otp, expiry, result.rows[0].user_id]
+    );
+    res.status(200).json({
+      message: 'Reset code generated.',
+      otp,
+      note: 'SANDBOX ONLY — in production this code would be sent to the user\'s email.'
+    });
+  } catch (err) {
+    console.error('forgotPassword error:', err);
+    res.status(500).json({ error: 'Server error.' });
+  }
+};
+
+exports.resetPassword = async (req, res) => {
+  const { email, otp, new_password } = req.body;
+  if (!email || !otp || !new_password) {
+    return res.status(400).json({ error: 'Email, reset code, and new password are required.' });
+  }
+  if (new_password.length < 6) {
+    return res.status(400).json({ error: 'New password must be at least 6 characters.' });
+  }
+  try {
+    const result = await pool.query(
+      `SELECT user_id, reset_token, reset_token_expiry
+       FROM users
+       WHERE email = $1 AND is_active = true`,
+      [email.toLowerCase().trim()]
+    );
+    if (result.rows.length === 0) {
+      return res.status(400).json({ error: 'Invalid email or reset code.' });
+    }
+    const user = result.rows[0];
+    if (!user.reset_token || user.reset_token !== otp) {
+      return res.status(400).json({ error: 'Invalid reset code.' });
+    }
+    if (!user.reset_token_expiry || new Date() > new Date(user.reset_token_expiry)) {
+      return res.status(400).json({ error: 'Reset code has expired. Please request a new one.' });
+    }
+    const hash = await bcrypt.hash(new_password, 12);
+    await pool.query(
+      `UPDATE users
+       SET password_hash = $1, reset_token = NULL, reset_token_expiry = NULL, updated_at = NOW()
+       WHERE user_id = $2`,
+      [hash, user.user_id]
+    );
+    res.status(200).json({ message: 'Password reset successfully. You can now sign in.' });
+  } catch (err) {
+    console.error('resetPassword error:', err);
+    res.status(500).json({ error: 'Server error.' });
   }
 };
