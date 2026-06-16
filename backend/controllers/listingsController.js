@@ -236,6 +236,23 @@ exports.updateListing = async (req, res) => {
 
 exports.updateListingStatus = async (req, res) => {
   try {
+    if (req.user.role === 'admin') {
+      const { listingId } = req.params;
+      const { status } = req.body;
+      const listing = await pool.query('SELECT * FROM listings WHERE listing_id = $1', [listingId]);
+      if (listing.rows.length === 0) return res.status(404).json({ error: 'Listing not found.' });
+      const current = listing.rows[0];
+      const VALID_TRANSITIONS = { draft: ['active'], active: ['sold', 'removed'], sold: [], removed: [] };
+      if (!VALID_TRANSITIONS[current.status]?.includes(status)) {
+        return res.status(400).json({ error: `Cannot transition from ${current.status} to ${status}.` });
+      }
+      const updated = await pool.query(
+        'UPDATE listings SET status = $1, updated_at = NOW() WHERE listing_id = $2 RETURNING *',
+        [status, listingId]
+      );
+      return res.status(200).json({ message: 'Listing status updated.', listing: updated.rows[0] });
+    }
+
     if (req.user.role !== 'seller') {
       return res.status(403).json({ message: 'Only sellers may update listings.' });
     }
@@ -277,6 +294,14 @@ exports.updateListingStatus = async (req, res) => {
 
 exports.deleteListing = async (req, res) => {
   try {
+    if (req.user.role === 'admin') {
+      const { listingId } = req.params;
+      const listing = await pool.query('SELECT listing_id FROM listings WHERE listing_id = $1', [listingId]);
+      if (listing.rows.length === 0) return res.status(404).json({ error: 'Listing not found.' });
+      await pool.query('DELETE FROM listings WHERE listing_id = $1', [listingId]);
+      return res.status(200).json({ message: 'Listing deleted by admin.' });
+    }
+
     if (req.user.role !== 'seller') {
       return res.status(403).json({ message: 'Only sellers may delete listings.' });
     }

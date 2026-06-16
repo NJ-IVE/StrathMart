@@ -32,6 +32,7 @@ exports.approveSeller = async (req, res) => {
     }
 
     const { sellerId } = req.params;
+    const { bypass_deposit } = req.body;
 
     const sellerResult = await pool.query(
       'SELECT seller_id, user_id, verification_status, student_id_image_path FROM sellers WHERE seller_id = $1',
@@ -57,6 +58,22 @@ exports.approveSeller = async (req, res) => {
         }
         console.warn('[approveSeller] ID image already absent:', absPath);
       }
+    }
+
+    if (bypass_deposit) {
+      await pool.query(
+        `UPDATE sellers
+         SET verification_status = 'approved',
+             student_id_image_path = NULL,
+             reviewed_by = $1,
+             reviewed_at = NOW(),
+             updated_at = NOW(),
+             deposit_status = 'paid',
+             can_publish = true
+         WHERE seller_id = $2`,
+        [req.user.id, sellerId]
+      );
+      return res.status(200).json({ message: 'Seller approved with deposit waived. Seller can now publish listings.' });
     }
 
     await pool.query(
@@ -133,5 +150,23 @@ exports.rejectSeller = async (req, res) => {
   } catch (err) {
     console.error('[rejectSeller]', err);
     return res.status(500).json({ error: 'Rejection failed.' });
+  }
+};
+
+exports.getAllListingsForAdmin = async (req, res) => {
+  try {
+    const result = await pool.query(`
+      SELECT l.listing_id, l.title, l.price, l.category, l.status, l.created_at,
+             u.full_name AS seller_name, u.email AS seller_email
+      FROM listings l
+      JOIN sellers s ON l.seller_id = s.seller_id
+      JOIN users u ON s.user_id = u.user_id
+      WHERE l.status = 'active'
+      ORDER BY l.created_at DESC
+    `);
+    res.json({ listings: result.rows });
+  } catch (err) {
+    console.error('getAllListingsForAdmin error:', err);
+    res.status(500).json({ error: 'Server error.' });
   }
 };
