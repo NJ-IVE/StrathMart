@@ -14,6 +14,7 @@ const paymentsRoutes = require('./routes/payments');
 const ratingsRoutes  = require('./routes/ratings');
 const adminRoutes    = require('./routes/admin');
 const sellerRouter   = require('./routes/seller');
+const { initializeChatSocket } = require('./sockets/chat');
 
 const app = express();
 
@@ -44,12 +45,7 @@ const io = new Server(server, {
   cors: { origin: '*' },
 });
 
-io.on('connection', (socket) => {
-  console.log(`[Socket.io] Client connected: ${socket.id}`);
-  socket.on('disconnect', () => {
-    console.log(`[Socket.io] Client disconnected: ${socket.id}`);
-  });
-});
+initializeChatSocket(io);
 
 const PORT = process.env.PORT || 5000;
 
