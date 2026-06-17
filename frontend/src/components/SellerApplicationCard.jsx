@@ -1,6 +1,6 @@
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-export default function SellerApplicationCard({ seller, onApprove, onReject, processing }) {
+export default function SellerApplicationCard({ seller, onApprove, onApproveBypass, onReject, processing }) {
   const imagePath = seller.student_id_image_path;
   const imageUrl = imagePath
     ? (imagePath.startsWith('http') ? imagePath : `${API_URL}/uploads/${imagePath.replace(/^.*[\\/]/, '')}`)
@@ -51,6 +51,13 @@ export default function SellerApplicationCard({ seller, onApprove, onReject, pro
           {processing === seller.seller_id ? '…' : 'Approve'}
         </button>
       </div>
+      <button
+        onClick={() => onApproveBypass(seller.seller_id)}
+        disabled={processing === seller.seller_id}
+        className="w-full border border-emerald-300 text-emerald-700 py-1.5 rounded-lg text-xs font-medium hover:bg-emerald-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+      >
+        {processing === seller.seller_id ? '…' : 'Approve + waive deposit (can publish immediately)'}
+      </button>
     </div>
   );
 }
