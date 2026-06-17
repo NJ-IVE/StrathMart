@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const cloudinary = require('../config/cloudinary');
 
 const VALID_CONDITIONS = ['new', 'used', 'refurbished'];
 const VALID_STATUS_TRANSITIONS = {
@@ -20,6 +21,24 @@ const fetchAndVerifyOwnership = async (listingId, callerSellerId) => {
   if (r.rows[0].seller_id !== callerSellerId) return { error: 403, message: 'Access denied.' };
   return { listing: r.rows[0] };
 };
+
+async function uploadImagesToCloudinary(files) {
+  if (!files || files.length === 0) return [];
+  const uploads = files.map(
+    (file) =>
+      new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream(
+          { folder: 'strathmart/listings', resource_type: 'image' },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result.secure_url);
+          }
+        );
+        stream.end(file.buffer);
+      })
+  );
+  return Promise.all(uploads);
+}
 
 exports.createListing = async (req, res) => {
   try {
@@ -51,7 +70,7 @@ exports.createListing = async (req, res) => {
       return res.status(400).json({ message: 'condition must be one of: new, used, refurbished.' });
     }
 
-    const imagesArray = req.files && req.files.length > 0 ? req.files.map((f) => f.path) : [];
+    const images = await uploadImagesToCloudinary(req.files);
 
     let categoryParams = {};
     if (category_params) {
@@ -77,7 +96,7 @@ exports.createListing = async (req, res) => {
         category,
         condition,
         JSON.stringify(categoryParams),
-        JSON.stringify(imagesArray),
+        JSON.stringify(images),
       ]
     );
 
