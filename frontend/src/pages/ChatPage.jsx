@@ -70,12 +70,27 @@ export default function ChatPage() {
     if (!buyerId || !listing) return;
     const socket = getSocket();
     socketRef.current = socket;
-    if (!socket.connected) socket.connect();
-    socket.emit('join_room', { listingId, buyerId });
+
+    // Refresh auth token in case it changed since socket was created
+    socket.auth = { token: localStorage.getItem('strathmart_token') };
+
+    function onConnect() {
+      socket.emit('join_room', { listingId, buyerId });
+    }
+
+    socket.on('connect', onConnect);
     socket.on('new_message', (msg) => setMessages((prev) => [...prev, msg]));
     socket.on('payment_request_received', (msg) => setMessages((prev) => [...prev, msg]));
     socket.on('chat_error', ({ message }) => setSendError(message || 'A chat error occurred.'));
+
+    if (!socket.connected) {
+      socket.connect();
+    } else {
+      socket.emit('join_room', { listingId, buyerId });
+    }
+
     return () => {
+      socket.off('connect', onConnect);
       socket.off('new_message');
       socket.off('payment_request_received');
       socket.off('chat_error');
