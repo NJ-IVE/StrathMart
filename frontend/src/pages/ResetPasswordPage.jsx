@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import api from '../services/api';
+import PasswordInput from '../components/PasswordInput';
 
 const INPUT_CLS = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent w-full';
 
@@ -90,11 +91,26 @@ export default function ResetPasswordPage() {
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-sm font-medium text-gray-700">New password</label>
-              <input type="password" name="new_password" value={form.new_password} onChange={handleChange} required minLength={6} placeholder="••••••••" className={INPUT_CLS} />
+              <PasswordInput
+                name="new_password"
+                value={form.new_password}
+                onChange={handleChange}
+                required
+                minLength={6}
+                placeholder="••••••••"
+                className={INPUT_CLS}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-sm font-medium text-gray-700">Confirm new password</label>
-              <input type="password" name="confirm_password" value={form.confirm_password} onChange={handleChange} required placeholder="••••••••" className={INPUT_CLS} />
+              <PasswordInput
+                name="confirm_password"
+                value={form.confirm_password}
+                onChange={handleChange}
+                required
+                placeholder="••••••••"
+                className={INPUT_CLS}
+              />
             </div>
             {error && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
             <button type="submit" disabled={loading} className="bg-emerald-700 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-800 transition-colors disabled:opacity-60">

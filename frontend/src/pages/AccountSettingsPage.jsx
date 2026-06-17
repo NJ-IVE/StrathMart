@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
+import PasswordInput from '../components/PasswordInput';
 
 const INPUT_CLS = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent w-full';
 
@@ -136,15 +137,30 @@ export default function AccountSettingsPage() {
           <form onSubmit={handlePasswordSave} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <label className="text-sm font-medium text-gray-700">Current password</label>
-              <input type="password" value={passwords.current_password} onChange={(e) => setPasswords(p => ({ ...p, current_password: e.target.value }))} placeholder="••••••••" className={INPUT_CLS} />
+              <PasswordInput
+                value={passwords.current_password}
+                onChange={(e) => setPasswords(p => ({ ...p, current_password: e.target.value }))}
+                placeholder="••••••••"
+                className={INPUT_CLS}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-sm font-medium text-gray-700">New password</label>
-              <input type="password" value={passwords.new_password} onChange={(e) => setPasswords(p => ({ ...p, new_password: e.target.value }))} placeholder="••••••••" className={INPUT_CLS} />
+              <PasswordInput
+                value={passwords.new_password}
+                onChange={(e) => setPasswords(p => ({ ...p, new_password: e.target.value }))}
+                placeholder="••••••••"
+                className={INPUT_CLS}
+              />
             </div>
             <div className="flex flex-col gap-1">
               <label className="text-sm font-medium text-gray-700">Confirm new password</label>
-              <input type="password" value={passwords.confirm_password} onChange={(e) => setPasswords(p => ({ ...p, confirm_password: e.target.value }))} placeholder="••••••••" className={INPUT_CLS} />
+              <PasswordInput
+                value={passwords.confirm_password}
+                onChange={(e) => setPasswords(p => ({ ...p, confirm_password: e.target.value }))}
+                placeholder="••••••••"
+                className={INPUT_CLS}
+              />
             </div>
             {passwordMsg && <p className="text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{passwordMsg}</p>}
             {passwordErr && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{passwordErr}</p>}
