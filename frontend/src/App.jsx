@@ -16,6 +16,7 @@ import AdminDashboardPage from './pages/AdminDashboardPage';
 import AccountSettingsPage from './pages/AccountSettingsPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
+import ConversationsPage from './pages/ConversationsPage';
 
 export default function App() {
   return (
@@ -63,6 +64,11 @@ export default function App() {
           <Route path="/account" element={
             <ProtectedRoute>
               <AccountSettingsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/conversations" element={
+            <ProtectedRoute roles={['seller']}>
+              <ConversationsPage />
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/" replace />} />

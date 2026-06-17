@@ -39,6 +39,9 @@ export default function Navbar() {
               <Link to="/listings/my" className="text-gray-600 hover:text-emerald-700 transition-colors">
                 My Listings
               </Link>
+              <Link to="/conversations" className="text-gray-600 hover:text-emerald-700 transition-colors">
+                Messages
+              </Link>
               <Link to="/listings/create" className="text-gray-600 hover:text-emerald-700 transition-colors">
                 + List Item
               </Link>
