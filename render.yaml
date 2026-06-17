@@ -6,7 +6,7 @@ services:
     staticPublishPath: dist
     envVars:
       - key: VITE_API_URL
-        value: https://strathmart-backend.onrender.com
+        value: https://strathmart-production.up.railway.app
     routes:
       - type: rewrite
         source: /*
