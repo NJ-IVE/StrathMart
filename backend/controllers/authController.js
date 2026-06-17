@@ -143,22 +143,18 @@ exports.forgotPassword = async (req, res) => {
       'UPDATE users SET reset_token = $1, reset_token_expiry = $2 WHERE user_id = $3',
       [otp, expiry, result.rows[0].user_id]
     );
+    // Fire and forget — do not block the response on email delivery
     const transporter = require('../config/email');
-    await transporter.sendMail({
+    transporter.sendMail({
       from: `"StrathMart" <${process.env.EMAIL_USER}>`,
       to: email.toLowerCase().trim(),
       subject: 'StrathMart — Your password reset code',
       text: `Your StrathMart password reset code is: ${otp}\n\nThis code expires in 15 minutes.\n\nIf you did not request a password reset, ignore this email.`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;">
-          <h2 style="color: #065f46;">StrathMart Password Reset</h2>
-          <p>Your reset code is:</p>
-          <div style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #065f46; padding: 16px 0;">
-            ${otp}
-          </div>
-          <p style="color: #6b7280; font-size: 14px;">This code expires in 15 minutes. If you did not request a reset, ignore this email.</p>
-        </div>
-      `,
+      html: `<div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;"><h2 style="color: #065f46;">StrathMart Password Reset</h2><p>Your reset code is:</p><div style="font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #065f46; padding: 16px 0;">${otp}</div><p style="color: #6b7280; font-size: 14px;">This code expires in 15 minutes.</p></div>`,
+    }).then(() => {
+      console.log('Reset email sent to', email);
+    }).catch(err => {
+      console.error('Email send failed (non-blocking):', err.message);
     });
 
     res.status(200).json({
