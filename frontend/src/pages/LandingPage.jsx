@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import { useAuth } from '../hooks/useAuth';
@@ -25,6 +25,9 @@ const FEATURES = [
 export default function LandingPage() {
   const { login, user } = useAuth();
   const navigate = useNavigate();
+  useEffect(() => {
+    if (user) navigate('/listings', { replace: true });
+  }, [user, navigate]);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
