@@ -32,7 +32,7 @@ Strathmore students currently trade through informal channels — WhatsApp group
 | Database | PostgreSQL (hosted on Railway) with JSONB for category params and images |
 | Real-time | Socket.io 4 (server + client) |
 | Payments | Safaricom Daraja API (STK Push + B2C) — sandbox |
-| File uploads / Images | Multer (disk buffer) + Cloudinary |
+| File uploads / Images | Multer (disk/memory buffer) + Cloudinary |
 | Email | Nodemailer + Gmail (fire-and-forget) |
 | Auth | JWT (7-day expiry) + bcryptjs |
 | Hosting | Render (frontend static site) + Railway (backend + PostgreSQL) |
@@ -45,6 +45,7 @@ Strathmore students currently trade through informal channels — WhatsApp group
 |---|---|
 | Frontend | https://strathmart-frontend.onrender.com |
 | Backend API | https://strathmart-production.up.railway.app |
+| Health check | `GET /health` |
 
 > **Note:** The M-Pesa integration uses Safaricom's sandbox environment. STK Push prompts will only work with Safaricom sandbox test credentials.
 
@@ -55,25 +56,25 @@ Strathmore students currently trade through informal channels — WhatsApp group
 ```
 StrathMart/
 ├── backend/
-│   ├── config/          # DB pool, Cloudinary, email transporter
-│   ├── controllers/     # Business logic (auth, listings, chat, payments, ratings, users, admin)
+│   ├── config/          # DB pool, Cloudinary, Daraja, email transporter
+│   ├── controllers/     # Business logic (auth, listings, chat, payments, ratings, users, admin, seller)
 │   ├── middleware/       # authenticateToken, requireAdmin, Multer upload handlers
 │   ├── routes/          # Express routers (auth, seller, listings, chat, payments, ratings, users, admin)
-│   ├── sockets/         # Socket.io event handlers
-│   ├── tests/           # Manual / integration test scripts
-│   ├── uploads/         # Temporary local store for seller ID images (pre-Cloudinary)
+│   ├── sockets/         # Socket.io event handlers (chat.js)
+│   ├── tests/           # Ad-hoc manual test scripts
+│   ├── uploads/         # Temporary local store for seller ID images
 │   ├── .env.example     # Environment variable template (no secrets)
 │   ├── package.json
-│   └── server.js        # Entry point
+│   └── server.js        # Entry point — Express + Socket.io server
 ├── frontend/
 │   ├── public/
 │   └── src/
 │       ├── assets/
 │       ├── components/  # Navbar, ProtectedRoute, SellerApplicationCard, etc.
-│       ├── context/     # AuthContext (JWT decode, login/logout)
-│       ├── hooks/       # useSocket
+│       ├── context/     # AuthContext (JWT state, login/logout)
+│       ├── hooks/       # useAuth, useSocket
 │       ├── pages/       # All route-level page components
-│       └── services/    # api.js (Axios instance with auth interceptor)
+│       └── services/    # api.js (Axios instance), socket.js (Socket.io singleton)
 ├── render.yaml          # Render deployment config (frontend static site)
 └── README.md
 ```
@@ -102,7 +103,7 @@ cd backend
 npm install
 cp .env.example .env
 # Fill in all values in .env (see Environment Variables below)
-npm run dev        # development (nodemon)
+npm run dev        # development — nodemon auto-restart
 # or
 npm start          # production
 ```
@@ -112,7 +113,7 @@ npm start          # production
 ```bash
 cd frontend
 npm install
-npm run dev        # development server (Vite, http://localhost:5173)
+npm run dev        # Vite dev server → http://localhost:5173
 # or
 npm run build      # production build → dist/
 ```
@@ -156,8 +157,8 @@ All authenticated routes require `Authorization: Bearer <token>` in the request 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | POST | `/api/auth/register/buyer` | No | Register a new buyer (student) account |
-| POST | `/api/auth/register/seller` | No | Register a seller account (@strathmore.edu email required) |
-| POST | `/api/auth/login` | No | Log in (email or phone + password); rate-limited 10 req/15 min per IP |
+| POST | `/api/auth/register/seller` | No | Register a seller account (`@strathmore.edu` email required) |
+| POST | `/api/auth/login` | No | Log in (email or phone + password); rate-limited 10 req / 15 min per IP |
 | POST | `/api/auth/forgot-password` | No | Request a password reset OTP |
 | POST | `/api/auth/reset-password` | No | Submit OTP and set a new password |
 
@@ -177,15 +178,27 @@ All authenticated routes require `Authorization: Bearer <token>` in the request 
 | GET | `/api/listings/my` | Yes (seller) | Get the authenticated seller's own listings |
 | PUT | `/api/listings/:listingId` | Yes (seller) | Update listing content (owner only) |
 | PATCH | `/api/listings/:listingId/status` | Yes (seller or admin) | Transition listing status (draft→active, active→sold/removed) |
-| DELETE | `/api/listings/:listingId` | Yes (seller or admin) | Soft-delete (set status to removed) |
+| DELETE | `/api/listings/:listingId` | Yes (seller or admin) | Soft-delete listing (set status to removed) |
 
 ### Chat — `/api/chat`
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| GET | `/api/chat/conversations` | Yes (seller) | List all buyer conversations for the seller |
+| GET | `/api/chat/conversations` | Yes (seller) | List all buyer conversations for the authenticated seller |
 | GET | `/api/chat/:listingId/messages` | Yes (buyer or seller) | Fetch message history for a listing conversation |
 | PATCH | `/api/chat/:listingId/read` | Yes (buyer or seller) | Mark received messages as read |
+
+**Real-time events (Socket.io):**
+
+| Direction | Event | Description |
+|---|---|---|
+| Client → Server | `join_room` | Join chat room for `{ listingId, buyerId }` |
+| Client → Server | `send_message` | Send a text message |
+| Client → Server | `send_payment_request` | Seller sends in-chat payment request with `offerAmount` |
+| Server → Client | `new_message` | Broadcast new text message to room |
+| Server → Client | `payment_request_received` | Broadcast payment request to room |
+| Server → Client | `room_joined` | Confirm room join |
+| Server → Client | `chat_error` | Error details |
 
 ### Payments — `/api/payments`
 
@@ -216,15 +229,15 @@ All authenticated routes require `Authorization: Bearer <token>` in the request 
 
 ### Admin — `/api/admin`
 
-All admin routes require a valid JWT **and** `role === 'admin'` (enforced by `requireAdmin` middleware).
+All admin routes require a valid JWT **and** `role === 'admin'` (enforced by `requireAdmin` middleware server-side).
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/admin/applications` | Yes (admin) | List pending seller verification applications |
-| PUT | `/api/admin/applications/:sellerId/approve` | Yes (admin) | Approve seller application; trigger deposit STK Push |
-| PUT | `/api/admin/applications/:sellerId/reject` | Yes (admin) | Reject seller application; delete uploaded ID image |
+| PUT | `/api/admin/applications/:sellerId/approve` | Yes (admin) | Approve seller; trigger deposit STK Push |
+| PUT | `/api/admin/applications/:sellerId/reject` | Yes (admin) | Reject seller; delete uploaded ID image |
 | GET | `/api/admin/listings` | Yes (admin) | List all active listings across the platform |
-| GET | `/api/admin/analytics` | Yes (admin) | Platform analytics (users, listings, transactions, revenue, signups trend) |
+| GET | `/api/admin/analytics` | Yes (admin) | Platform analytics (users, listings, transactions, revenue, 14-day signup trend) |
 
 ---
 
@@ -233,23 +246,23 @@ All admin routes require a valid JWT **and** `role === 'admin'` (enforced by `re
 - **M-Pesa sandbox only** — all payment flows use Safaricom's sandbox environment; real money is never moved. Going live requires a registered Safaricom paybill/till and Daraja production credentials.
 - **Password reset and notification emails may land in spam** for `@strathmore.edu` addresses due to Gmail sender domain / SPF alignment issues.
 - **Manual seller ID review creates an admin bottleneck** — every seller application requires an admin to manually inspect a student ID photo. No automated verification is in place.
-- **Admin deposit-bypass does not delete the physical ID image file** — when an admin approves a seller with `bypass_deposit: true`, the local disk copy of the student ID image is still deleted, but the Cloudinary upload (if any) is not explicitly purged in the bypass path.
-- **In-memory lockout state** — the per-account login lockout uses a `Map` in the Node.js process. It is reset on server restart and is not shared across multiple instances.
+- **Admin deposit-bypass does not purge the Cloudinary copy of the ID image** — when an admin approves with `bypass_deposit: true`, the local disk copy is deleted but any Cloudinary upload is not explicitly purged in the bypass path.
+- **In-memory login lockout** — the per-account lockout uses a `Map` in the Node.js process; it resets on server restart and is not shared across multiple instances.
 
 ---
 
 ## Testing
 
-The following modules have been manually verified against the live Railway/Render deployment:
+All verification has been done manually against the live Railway/Render deployment. There is no automated test suite. Modules verified:
 
-- **Auth** — registration (buyer + seller), login, forgot/reset password, rate limiting (10 req/15 min IP), per-account lockout (5 failed attempts/15 min)
+- **Auth** — registration (buyer + seller), login, forgot/reset password, rate limiting (10 req / 15 min IP), per-account lockout (5 failed attempts / 15 min)
 - **Seller verification** — student ID upload, admin approval (standard + deposit bypass), admin rejection
 - **Listings** — create, browse, filter, detail view, edit, status transitions, admin removal
 - **Chat** — real-time messaging via Socket.io, message history, read receipts, seller conversations inbox
 - **Payments** — STK Push initiation, callback handling, B2C disbursement, payment status polling
 - **Ratings** — submit rating post-transaction, view user rating profile
 - **Admin** — application management, listing moderation, analytics dashboard
-- **Security** — server-side `requireAdmin` enforcement on all `/api/admin/*` routes (confirmed pre/post fix with buyer JWT), login rate limiting and lockout
+- **Security fixes** — server-side `requireAdmin` enforcement on all `/api/admin/*` routes verified pre/post fix with a buyer JWT; login rate limiting and lockout tested locally with 6 consecutive failed attempts
 
 ---
 
