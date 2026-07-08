@@ -1,6 +1,15 @@
 const express = require('express');
 const router = express.Router();
+const rateLimit = require('express-rate-limit');
 const { registerBuyer, registerSeller, login, forgotPassword, resetPassword } = require('../controllers/authController');
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: { error: 'Too many login attempts from this IP. Please try again in 15 minutes.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
 
 // POST /api/auth/register/buyer  — open access, no JWT required
 router.post('/register/buyer', registerBuyer);
@@ -9,7 +18,7 @@ router.post('/register/buyer', registerBuyer);
 router.post('/register/seller', registerSeller);
 
 // POST /api/auth/login — universal: student, seller, admin
-router.post('/login', login);
+router.post('/login', loginLimiter, login);
 
 // POST /api/auth/forgot-password — generate OTP (sandbox: returned in response)
 router.post('/forgot-password', forgotPassword);

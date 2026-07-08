@@ -3,6 +3,35 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 
+const failedLoginAttempts = new Map();
+const MAX_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
+
+function isLockedOut(email) {
+  const record = failedLoginAttempts.get(email);
+  if (!record) return false;
+  if (record.count >= MAX_ATTEMPTS && Date.now() - record.lockedAt < LOCKOUT_DURATION_MS) {
+    return true;
+  }
+  if (record.count >= MAX_ATTEMPTS && Date.now() - record.lockedAt >= LOCKOUT_DURATION_MS) {
+    failedLoginAttempts.delete(email);
+  }
+  return false;
+}
+
+function recordFailedAttempt(email) {
+  const record = failedLoginAttempts.get(email) || { count: 0, lockedAt: null };
+  record.count += 1;
+  if (record.count >= MAX_ATTEMPTS && !record.lockedAt) {
+    record.lockedAt = Date.now();
+  }
+  failedLoginAttempts.set(email, record);
+}
+
+function clearFailedAttempts(email) {
+  failedLoginAttempts.delete(email);
+}
+
 exports.registerBuyer = async (req, res) => {
   try {
     const { full_name, email, password, phone_number } = req.body;
@@ -84,6 +113,10 @@ exports.login = async (req, res) => {
   try {
     const { email, phone_number, password } = req.body;
 
+    if (isLockedOut(email)) {
+      return res.status(403).json({ error: 'Account temporarily locked due to too many failed login attempts. Please try again in 15 minutes.' });
+    }
+
     if (!password) {
       return res.status(400).json({ error: 'Password is required.' });
     }
@@ -104,6 +137,7 @@ exports.login = async (req, res) => {
     const user = result.rows[0];
 
     if (!user) {
+      recordFailedAttempt(email);
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
     if (!user.is_active) {
@@ -112,9 +146,11 @@ exports.login = async (req, res) => {
 
     const match = await bcrypt.compare(password, user.password_hash);
     if (!match) {
+      recordFailedAttempt(email);
       return res.status(401).json({ error: 'Invalid credentials.' });
     }
 
+    clearFailedAttempts(email);
     const token = jwt.sign({ id: user.user_id, role: user.role }, process.env.JWT_SECRET, { expiresIn: '7d' });
     return res.status(200).json({
       token,
