@@ -13,6 +13,7 @@ import ChatPage from './pages/ChatPage';
 import TransactionConfirmPage from './pages/TransactionConfirmPage';
 import UserProfilePage from './pages/UserProfilePage';
 import AdminDashboardPage from './pages/AdminDashboardPage';
+import AnalyticsPage from './pages/AnalyticsPage';
 import AccountSettingsPage from './pages/AccountSettingsPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import ResetPasswordPage from './pages/ResetPasswordPage';
@@ -69,6 +70,11 @@ export default function App() {
           <Route path="/conversations" element={
             <ProtectedRoute roles={['seller']}>
               <ConversationsPage />
+            </ProtectedRoute>
+          } />
+          <Route path="/admin/analytics" element={
+            <ProtectedRoute roles={['admin']}>
+              <AnalyticsPage />
             </ProtectedRoute>
           } />
           <Route path="*" element={<Navigate to="/" replace />} />

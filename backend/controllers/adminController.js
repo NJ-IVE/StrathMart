@@ -170,3 +170,50 @@ exports.getAllListingsForAdmin = async (req, res) => {
     res.status(500).json({ error: 'Server error.' });
   }
 };
+
+exports.getAnalytics = async (req, res) => {
+  try {
+    const [
+      userCounts,
+      sellerCounts,
+      listingCounts,
+      transactionStats,
+      ratingStats,
+      recentSignups,
+    ] = await Promise.all([
+      pool.query(`SELECT role, COUNT(*)::int AS count FROM users WHERE is_active = true GROUP BY role`),
+      pool.query(`SELECT verification_status, COUNT(*)::int AS count FROM sellers GROUP BY verification_status`),
+      pool.query(`SELECT status, COUNT(*)::int AS count FROM listings GROUP BY status`),
+      pool.query(`
+        SELECT
+          COUNT(*)::int AS total_transactions,
+          COUNT(*) FILTER (WHERE status = 'completed')::int AS completed_transactions,
+          COALESCE(SUM(amount) FILTER (WHERE status = 'completed'), 0)::numeric AS total_revenue
+        FROM transactions
+      `),
+      pool.query(`SELECT COUNT(*)::int AS total_ratings, COALESCE(AVG(score), 0)::numeric AS average_score FROM ratings`),
+      pool.query(`
+        SELECT DATE(created_at) AS signup_date, COUNT(*)::int AS count
+        FROM users
+        WHERE created_at >= NOW() - INTERVAL '14 days'
+        GROUP BY DATE(created_at)
+        ORDER BY signup_date ASC
+      `),
+    ]);
+
+    res.json({
+      users_by_role: userCounts.rows,
+      sellers_by_status: sellerCounts.rows,
+      listings_by_status: listingCounts.rows,
+      transactions: transactionStats.rows[0],
+      ratings: {
+        total_ratings: ratingStats.rows[0].total_ratings,
+        average_score: Number(ratingStats.rows[0].average_score).toFixed(2),
+      },
+      signups_last_14_days: recentSignups.rows,
+    });
+  } catch (err) {
+    console.error('getAnalytics error:', err);
+    res.status(500).json({ error: 'Server error.' });
+  }
+};
