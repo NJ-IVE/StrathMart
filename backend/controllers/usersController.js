@@ -64,6 +64,22 @@ async function updateMe(req, res) {
       values
     );
 
+    if (new_password) {
+      // Fire and forget — do not block the response on email delivery
+      const transporter = require('../config/email');
+      transporter.sendMail({
+        from: `"StrathMart" <${process.env.EMAIL_USER}>`,
+        to: result.rows[0].email,
+        subject: 'Your StrathMart password was changed',
+        text: `Hi ${result.rows[0].full_name},\n\nYour StrathMart account password was just changed.\n\nIf you did not make this change, please contact support immediately.`,
+        html: `<div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px;"><h2 style="color: #065f46;">StrathMart Security Notice</h2><p>Your account password was just changed.</p><p style="color: #6b7280; font-size: 14px;">If you did not make this change, please contact support immediately.</p></div>`,
+      }).then(() => {
+        console.log('Password change notification sent to', result.rows[0].email);
+      }).catch(err => {
+        console.error('Password change email failed (non-blocking):', err.message);
+      });
+    }
+
     res.json({ message: 'Account updated successfully.', user: result.rows[0] });
   } catch (err) {
     console.error('updateMe error:', err);
