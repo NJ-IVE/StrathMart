@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import { Icon } from '../components/ui';
 import RatingStars from '../components/RatingStars';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
@@ -31,12 +31,11 @@ export default function UserProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-12 animate-pulse flex flex-col gap-4">
-          <div className="h-16 w-16 bg-gray-200 rounded-full" />
-          <div className="h-6 bg-gray-200 rounded w-1/3" />
-          <div className="h-4 bg-gray-200 rounded w-1/4" />
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 animate-pulse flex flex-col gap-4">
+          <div className="h-16 w-16 bg-soft rounded-full" />
+          <div className="h-6 bg-soft rounded w-1/3" />
+          <div className="h-4 bg-soft rounded w-1/4" />
         </div>
       </div>
     );
@@ -44,11 +43,10 @@ export default function UserProfilePage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <p className="text-sm text-gray-500">{error}</p>
-          <button onClick={() => navigate('/listings')} className="mt-4 text-sm text-emerald-700 hover:underline">
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 text-center">
+          <p className="text-sm text-muted">{error}</p>
+          <button onClick={() => navigate('/listings')} className="mt-4 text-sm link">
             Back to listings
           </button>
         </div>
@@ -66,32 +64,31 @@ export default function UserProfilePage() {
     : (ratings[0]?.ratee_name || ratings[0]?.full_name || 'Strathmore Student');
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-10 mb-20">
+    <div className="min-h-full">
+      <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12">
 
         {/* Profile header */}
-        <div className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col gap-4 mb-6">
+        <div className="card p-6 flex flex-col gap-4 mb-6">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xl flex-shrink-0">
+            <div className="w-14 h-14 rounded-full bg-accent flex items-center justify-center text-ink font-bold text-xl flex-shrink-0">
               {displayName[0]?.toUpperCase() || '?'}
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gray-900">{displayName}</h1>
+              <h1 className="h-display text-3xl">{displayName}</h1>
               {averageScore !== null && totalRatings > 0 ? (
                 <div className="flex items-center gap-2 mt-1">
                   <RatingStars score={averageScore} showNumber />
-                  <span className="text-xs text-gray-400">({totalRatings} {totalRatings === 1 ? 'rating' : 'ratings'})</span>
+                  <span className="text-xs text-muted">({totalRatings} {totalRatings === 1 ? 'rating' : 'ratings'})</span>
                 </div>
               ) : (
-                <p className="text-xs text-gray-400 mt-1">No ratings yet</p>
+                <p className="text-xs text-muted mt-1">No ratings yet</p>
               )}
             </div>
           </div>
           {isOwnProfile && user?.role === 'seller' && (
             <button
               onClick={() => navigate('/listings/my')}
-              className="self-start text-sm text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-lg hover:bg-emerald-50 transition-colors"
+              className="btn btn-ghost self-start px-3 py-1.5"
             >
               View my listings
             </button>
@@ -99,35 +96,35 @@ export default function UserProfilePage() {
         </div>
 
         {/* Ratings list */}
-        <h2 className="text-sm font-semibold text-gray-700 mb-3">
+        <h2 className="text-xl font-bold text-ink mb-3">
           {totalRatings > 0 ? `${totalRatings} ${totalRatings === 1 ? 'rating' : 'ratings'} received` : 'No ratings yet'}
         </h2>
 
         {ratings.length === 0 && (
-          <div className="bg-white border border-gray-200 rounded-xl p-8 text-center">
-            <span className="text-3xl">⭐</span>
-            <p className="mt-3 text-sm text-gray-400">No ratings have been left yet.</p>
+          <div className="card p-8 text-center">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft text-ink"><Icon name="star" size={26} /></span>
+            <p className="mt-3 text-sm text-muted">No ratings have been left yet.</p>
           </div>
         )}
 
         <div className="flex flex-col gap-3">
           {ratings.map((r) => (
-            <div key={r.rating_id} className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-2">
+            <div key={r.rating_id} className="card p-4 flex flex-col gap-2">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-xs font-semibold">
+                  <div className="w-7 h-7 rounded-full bg-soft flex items-center justify-center text-muted text-xs font-semibold">
                     {(r.rater_name || '?')[0]?.toUpperCase()}
                   </div>
-                  <span className="text-sm font-medium text-gray-800">
+                  <span className="text-sm font-medium text-ink">
                     {r.rater_name || 'Anonymous'}
                   </span>
                 </div>
                 <RatingStars score={r.score} />
               </div>
               {r.comment && (
-                <p className="text-sm text-gray-600 leading-relaxed pl-9">{r.comment}</p>
+                <p className="text-sm text-muted leading-relaxed pl-9">{r.comment}</p>
               )}
-              <p className="text-xs text-gray-400 pl-9">
+              <p className="text-xs text-muted pl-9">
                 {new Date(r.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
               </p>
             </div>

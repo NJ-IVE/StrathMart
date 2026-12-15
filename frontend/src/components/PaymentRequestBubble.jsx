@@ -1,3 +1,7 @@
+import { Icon } from './ui';
+
+// Styled as a receipt, like Njia's fare report card: a marigold side strip,
+// the amount in display type and a pale footer with the status.
 export default function PaymentRequestBubble({ message, isOwn, onPay, paying }) {
   const meta = message.message_meta || {};
   const offerAmount = meta.offer_amount || 0;
@@ -10,33 +14,38 @@ export default function PaymentRequestBubble({ message, isOwn, onPay, paying }) 
 
   return (
     <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}>
-      <div className="max-w-xs lg:max-w-md bg-white border-2 border-emerald-200 rounded-2xl p-4 flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">💳</span>
-          <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wide">Payment Request</span>
+      <div className="flex w-72 overflow-hidden rounded-card border border-line bg-card shadow-float">
+        <div className="flex w-9 flex-shrink-0 items-center justify-center bg-accent">
+          <span className="-rotate-90 whitespace-nowrap font-display text-[11px] font-extrabold tracking-[0.14em] text-ink">M-PESA</span>
         </div>
-        <div>
-          <p className="text-2xl font-bold text-gray-900">KSh {Number(offerAmount).toLocaleString()}</p>
-          <p className="text-xs text-gray-500 mt-0.5">Agreed price</p>
+        <div className="flex flex-1 flex-col">
+          <div className="flex flex-col gap-1 px-4 pt-3 pb-3">
+            <span className="eyebrow">Payment request</span>
+            <p className="font-display text-3xl font-extrabold leading-none text-ink">
+              <span className="mr-1 text-base font-bold">KSh</span>{Number(offerAmount).toLocaleString()}
+            </p>
+            <p className="text-xs text-muted">Agreed price · {time}</p>
+            {offerStatus === 'pending' && !isOwn && (
+              <button
+                onClick={onPay}
+                disabled={paying}
+                className="btn btn-accent mt-2 w-full"
+              >
+                {paying ? 'Initiating payment…' : 'Pay with M-Pesa'}
+              </button>
+            )}
+          </div>
+          {offerStatus === 'accepted' && (
+            <p className="flex items-center gap-1.5 bg-mint px-4 py-2 text-xs font-bold text-success">
+              <Icon name="check" size={14} strokeWidth={2.6} /> Payment confirmed
+            </p>
+          )}
+          {offerStatus === 'pending' && (
+            <p className="flex items-center gap-1.5 bg-paleyellow px-4 py-2 text-xs font-bold text-ink">
+              <Icon name="clock" size={14} /> {isOwn ? 'Awaiting buyer payment' : 'Waiting for your payment'}
+            </p>
+          )}
         </div>
-        {offerStatus === 'pending' && !isOwn && (
-          <button
-            onClick={onPay}
-            disabled={paying}
-            className="w-full bg-emerald-700 text-white py-2 rounded-xl text-sm font-medium hover:bg-emerald-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-          >
-            {paying ? 'Initiating payment…' : 'Pay with M-Pesa'}
-          </button>
-        )}
-        {offerStatus === 'accepted' && (
-          <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-1 rounded-lg text-center">
-            ✓ Payment confirmed
-          </span>
-        )}
-        {offerStatus === 'pending' && isOwn && (
-          <span className="text-xs text-gray-400 text-center">Awaiting buyer payment</span>
-        )}
-        <p className="text-xs text-gray-400 text-right">{time}</p>
       </div>
     </div>
   );

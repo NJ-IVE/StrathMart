@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import VerifiedBadge from '../components/VerifiedBadge';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
+import { BackButton, EmptyState, Icon, PricePlate } from '../components/ui';
+import { CONDITION_LABELS, CONDITION_STYLES } from '../lib/labels';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
@@ -13,13 +14,6 @@ function resolveImageUrl(imagePath) {
   const filename = imagePath.replace(/^.*[\\/]/, '');
   return `${API_URL}/uploads/${filename}`;
 }
-
-const CONDITION_LABELS = { new: 'New', used: 'Used', refurbished: 'Refurbished' };
-const CONDITION_COLORS = {
-  new: 'bg-blue-50 text-blue-700 border-blue-200',
-  used: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-  refurbished: 'bg-purple-50 text-purple-700 border-purple-200',
-};
 
 export default function ListingDetailPage() {
   const { listingId } = useParams();
@@ -53,16 +47,15 @@ export default function ListingDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-5xl mx-auto px-4 py-10 animate-pulse">
+      <div className="min-h-full">
+        <div className="max-w-5xl px-4 md:px-8 pt-2 pb-12 animate-pulse">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            <div className="aspect-video bg-gray-200 rounded-xl" />
+            <div className="aspect-[4/3] skeleton rounded-[28px]" />
             <div className="flex flex-col gap-4">
-              <div className="h-6 bg-gray-200 rounded w-3/4" />
-              <div className="h-8 bg-gray-200 rounded w-1/3" />
-              <div className="h-4 bg-gray-200 rounded w-full" />
-              <div className="h-4 bg-gray-200 rounded w-4/5" />
+              <div className="h-6 bg-soft rounded w-3/4" />
+              <div className="h-8 bg-soft rounded w-1/3" />
+              <div className="h-4 bg-soft rounded w-full" />
+              <div className="h-4 bg-soft rounded w-4/5" />
             </div>
           </div>
         </div>
@@ -72,14 +65,13 @@ export default function ListingDetailPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-5xl mx-auto px-4 py-16 text-center">
-          <span className="text-4xl">⚠️</span>
-          <p className="mt-4 text-gray-500 text-sm">{error}</p>
-          <button onClick={() => navigate('/listings')} className="mt-4 text-sm text-emerald-700 hover:underline">
-            Back to listings
-          </button>
+      <div className="min-h-full">
+        <div className="max-w-xl mx-auto px-4 py-16">
+          <EmptyState icon="warning" title="Listing unavailable" text={error}>
+            <button onClick={() => navigate('/listings')} className="btn btn-ink">
+              Back to listings
+            </button>
+          </EmptyState>
         </div>
       </div>
     );
@@ -96,23 +88,20 @@ export default function ListingDetailPage() {
   const isVerified = listing.can_publish === true || listing.verification_status === 'approved';
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <div className="max-w-5xl mx-auto px-4 py-10">
+    <div className="min-h-full">
+      <div className="max-w-5xl px-4 md:px-8 pt-2 pb-12">
 
         {/* Back link */}
-        <button
-          onClick={() => navigate('/listings')}
-          className="text-sm text-gray-500 hover:text-emerald-700 transition-colors mb-6 inline-flex items-center gap-1"
-        >
-          ← Back to listings
-        </button>
+        <div className="mb-6 flex items-center gap-3">
+          <BackButton onClick={() => navigate('/listings')} label="Back to listings" />
+          <span className="text-sm font-semibold text-muted">Back to listings</span>
+        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10">
 
           {/* Image gallery */}
           <div className="flex flex-col gap-3">
-            <div className="aspect-video bg-gray-100 rounded-xl overflow-hidden">
+            <div className="aspect-[4/3] bg-soft rounded-[28px] overflow-hidden ring-1 ring-line">
               {imageUrls.length > 0 ? (
                 <img
                   src={imageUrls[activeImage]}
@@ -120,17 +109,17 @@ export default function ListingDetailPage() {
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center text-5xl text-gray-300">📦</div>
+                <div className="w-full h-full flex items-center justify-center text-ink/30"><Icon name="box" size={64} strokeWidth={1.3} /></div>
               )}
             </div>
             {imageUrls.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto">
+              <div className="flex gap-2 overflow-x-auto p-1">
                 {imageUrls.map((url, i) => (
                   <button
                     key={i}
                     onClick={() => setActiveImage(i)}
-                    className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-colors ${
-                      i === activeImage ? 'border-emerald-500' : 'border-transparent'
+                    className={`flex-shrink-0 w-16 h-16 rounded-2xl overflow-hidden transition ${
+                      i === activeImage ? 'ring-[3px] ring-ink -rotate-3' : 'ring-1 ring-line opacity-80 hover:opacity-100'
                     }`}
                   >
                     <img src={url} alt={`View ${i + 1}`} className="w-full h-full object-cover" />
@@ -141,47 +130,47 @@ export default function ListingDetailPage() {
           </div>
 
           {/* Details */}
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             <div className="flex flex-wrap gap-2 items-center">
-              <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-600 border border-gray-200">
-                {listing.category}
-              </span>
-              <span className={`text-xs px-2 py-0.5 rounded-full border ${CONDITION_COLORS[conditionKey] || CONDITION_COLORS.used}`}>
+              <span className="chip">{listing.category}</span>
+              <span className={`rounded-lg px-2.5 py-0.5 font-display text-xs font-bold -rotate-2 ${CONDITION_STYLES[conditionKey] || CONDITION_STYLES.used}`}>
                 {CONDITION_LABELS[conditionKey] || conditionKey}
               </span>
               {isVerified && <VerifiedBadge />}
             </div>
 
-            <h1 className="text-2xl font-bold text-gray-900 leading-snug">{listing.title}</h1>
-            <p className="text-3xl font-bold text-gray-900">KSh {Number(listing.price).toLocaleString()}</p>
+            <h1 className="h-display text-4xl md:text-5xl">{listing.title}</h1>
+            <div>
+              <PricePlate amount={listing.price} size="lg" />
+            </div>
 
-            <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-wrap">{listing.description}</p>
+            <p className="text-[15px] text-ink/85 leading-relaxed whitespace-pre-wrap">{listing.description}</p>
 
             {/* Seller row */}
-            <div className="pt-2 border-t border-gray-100">
-              <p className="text-xs text-gray-400 mb-1">Listed by</p>
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-semibold text-sm">
-                  {listing.seller_name ? listing.seller_name[0].toUpperCase() : '?'}
-                </div>
-                <span className="text-sm font-medium text-gray-800">{listing.seller_name || 'Unknown seller'}</span>
+            <div className="card-soft flex items-center gap-3 px-4 py-3">
+              <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center font-display font-extrabold text-ink">
+                {listing.seller_name ? listing.seller_name[0].toUpperCase() : '?'}
+              </div>
+              <div>
+                <p className="eyebrow">Listed by</p>
+                <p className="font-display text-base font-bold text-ink">{listing.seller_name || 'Unknown seller'}</p>
               </div>
             </div>
 
             {/* Actions */}
-            <div className="flex flex-col gap-3 pt-2">
+            <div className="flex flex-col gap-3">
               {canChat && (
                 <button
                   onClick={() => navigate(`/chat/${listingId}`)}
-                  className="bg-emerald-700 text-white py-3 rounded-xl font-medium hover:bg-emerald-800 transition-colors text-sm"
+                  className="btn btn-accent text-base"
                 >
-                  Chat with Seller
+                  <Icon name="chat" size={18} /> Chat with seller
                 </button>
               )}
               {!user && (
                 <button
                   onClick={() => navigate('/#signin')}
-                  className="bg-emerald-700 text-white py-3 rounded-xl font-medium hover:bg-emerald-800 transition-colors text-sm"
+                  className="btn btn-accent text-base"
                 >
                   Sign in to contact seller
                 </button>
@@ -190,7 +179,7 @@ export default function ListingDetailPage() {
                 <div className="flex gap-2">
                   <button
                     onClick={() => navigate(`/listings/${listingId}/edit`)}
-                    className="flex-1 border border-gray-300 text-gray-700 py-2.5 rounded-xl text-sm font-medium hover:border-emerald-400 transition-colors"
+                    className="btn btn-ghost flex-1"
                   >
                     Edit listing
                   </button>
@@ -198,10 +187,19 @@ export default function ListingDetailPage() {
               )}
             </div>
 
+            {/* Safety tip, in Njia's caution style */}
+            <div className="alert-caution alert flex gap-3">
+              <Icon name="warning" size={20} className="mt-0.5 flex-shrink-0 text-caution" />
+              <p>
+                <span className="font-bold text-caution-text">Meet on campus. </span>
+                Check the item before you pay, and pay through the M-Pesa request in chat.
+              </p>
+            </div>
+
             {/* Listed date */}
-            <p className="text-xs text-gray-400">
+            <span className="sticker self-start text-xs">
               Listed {new Date(listing.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
-            </p>
+            </span>
           </div>
         </div>
       </div>

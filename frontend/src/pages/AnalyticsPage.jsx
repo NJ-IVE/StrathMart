@@ -1,24 +1,32 @@
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
-import Navbar from '../components/Navbar';
 import api from '../services/api';
 
-const COLORS = ['#047857', '#059669', '#10b981', '#34d399', '#6ee7b7'];
+// Chart colours: StrathMart's navy family plus marigold and green, checked for
+// colour-blind separation (dataviz validator, all pairs, light surface).
+const COLORS = ['#34609E', '#C78500', '#2E8B6B'];
+const BAR = '#34609E';
+const GRID = 'rgba(15, 29, 51, 0.08)';
+const TICK = { fontSize: 12, fill: '#565B68' };
+const TOOLTIP = {
+  contentStyle: { borderRadius: 14, border: '1px solid rgba(15, 29, 51, 0.15)', boxShadow: '0 10px 30px -12px rgba(15, 29, 51, 0.16)', fontSize: 13 },
+  cursor: { fill: 'rgba(15, 29, 51, 0.05)' },
+};
 
 function StatCard({ label, value, sublabel }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5 flex flex-col gap-1">
-      <p className="text-xs text-gray-500 font-medium">{label}</p>
-      <p className="text-2xl font-bold text-gray-900">{value}</p>
-      {sublabel && <p className="text-xs text-gray-400">{sublabel}</p>}
+    <div className="card p-5 flex flex-col gap-1">
+      <p className="eyebrow">{label}</p>
+      <p className="font-display text-3xl font-extrabold tracking-tight text-ink">{value}</p>
+      {sublabel && <p className="text-xs text-muted">{sublabel}</p>}
     </div>
   );
 }
 
 function ChartCard({ title, children }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-xl p-5">
-      <h3 className="text-sm font-semibold text-gray-700 mb-4">{title}</h3>
+    <div className="card p-5">
+      <h3 className="text-xl font-bold text-ink mb-4">{title}</h3>
       <div style={{ width: '100%', height: 260 }}>{children}</div>
     </div>
   );
@@ -45,10 +53,9 @@ export default function AnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-6xl mx-auto px-4 py-10">
-          <p className="text-sm text-gray-400">Loading analytics…</p>
+      <div className="min-h-full">
+        <div className="px-4 md:px-8 pt-2 pb-12">
+          <p className="text-sm text-muted">Loading analytics…</p>
         </div>
       </div>
     );
@@ -56,10 +63,9 @@ export default function AnalyticsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-6xl mx-auto px-4 py-10">
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>
+      <div className="min-h-full">
+        <div className="px-4 md:px-8 pt-2 pb-12">
+          <p className="alert alert-error">{error}</p>
         </div>
       </div>
     );
@@ -74,11 +80,8 @@ export default function AnalyticsPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <div className="max-w-6xl mx-auto px-4 py-10 mb-20">
-        <h1 className="text-xl font-bold text-gray-900 mb-6">Platform Analytics</h1>
-
+    <div className="min-h-full">
+      <div className="px-4 md:px-8 pt-2 pb-12">
         {/* Stat cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <StatCard label="Total Users" value={totalUsers} />
@@ -123,13 +126,18 @@ export default function AnalyticsPage() {
                   cx="50%"
                   cy="50%"
                   outerRadius={80}
-                  label={(entry) => `${entry.role}: ${entry.count}`}
+                  label={(entry) => (
+                    <text x={entry.x} y={entry.y} textAnchor={entry.textAnchor} dominantBaseline="central" fill="#0F1D33" fontSize={12} fontWeight={600}>
+                      {`${entry.role}: ${entry.count}`}
+                    </text>
+                  )}
+                  labelLine={{ stroke: 'rgba(15, 29, 51, 0.35)' }}
                 >
                   {data.users_by_role.map((_, i) => (
-                    <Cell key={i} fill={COLORS[i % COLORS.length]} />
+                    <Cell key={i} fill={COLORS[i % COLORS.length]} stroke="#FFFFFF" strokeWidth={2} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip {...TOOLTIP} />
               </PieChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -137,11 +145,11 @@ export default function AnalyticsPage() {
           <ChartCard title="Listings by Status">
             <ResponsiveContainer>
               <BarChart data={data.listings_by_status}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="status" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#047857" radius={[6, 6, 0, 0]} />
+                <CartesianGrid vertical={false} stroke={GRID} />
+                <XAxis dataKey="status" tick={TICK} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={TICK} axisLine={false} tickLine={false} />
+                <Tooltip {...TOOLTIP} />
+                <Bar dataKey="count" fill={BAR} radius={[4, 4, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -149,11 +157,11 @@ export default function AnalyticsPage() {
           <ChartCard title="Seller Verification Status">
             <ResponsiveContainer>
               <BarChart data={data.sellers_by_status}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="verification_status" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#10b981" radius={[6, 6, 0, 0]} />
+                <CartesianGrid vertical={false} stroke={GRID} />
+                <XAxis dataKey="verification_status" tick={TICK} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={TICK} axisLine={false} tickLine={false} />
+                <Tooltip {...TOOLTIP} />
+                <Bar dataKey="count" fill={BAR} radius={[4, 4, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -161,11 +169,11 @@ export default function AnalyticsPage() {
           <ChartCard title="Signups — Last 14 Days">
             <ResponsiveContainer>
               <LineChart data={signupChartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Line type="monotone" dataKey="signups" stroke="#047857" strokeWidth={2} dot={{ r: 3 }} />
+                <CartesianGrid vertical={false} stroke={GRID} />
+                <XAxis dataKey="date" tick={{ ...TICK, fontSize: 11 }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={TICK} axisLine={false} tickLine={false} />
+                <Tooltip {...TOOLTIP} />
+                <Line type="monotone" dataKey="signups" stroke={BAR} strokeWidth={2} dot={{ r: 4, fill: BAR, stroke: '#FFFFFF', strokeWidth: 2 }} activeDot={{ r: 6, fill: '#F2B230', stroke: '#0F1D33', strokeWidth: 2 }} />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>

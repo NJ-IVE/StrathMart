@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import { Icon } from '../components/ui';
 import api from '../services/api';
 
 const CATEGORIES = ['Textbooks', 'Electronics', 'Clothing', 'Services', 'Food', 'Other'];
@@ -10,12 +10,12 @@ const CONDITIONS = [
   { label: 'Refurbished', value: 'refurbished' },
 ];
 
-const INPUT_CLS = 'border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent';
+const INPUT_CLS = 'field';
 
 function InputField({ label, children }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-sm font-medium text-gray-700">{label}</label>
+      <label className="label">{label}</label>
       {children}
     </div>
   );
@@ -140,13 +140,12 @@ export default function CreateListingPage() {
 
   if (prefetching) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-12 animate-pulse flex flex-col gap-4">
-          <div className="h-6 bg-gray-200 rounded w-1/3" />
-          <div className="h-10 bg-gray-200 rounded" />
-          <div className="h-24 bg-gray-200 rounded" />
-          <div className="h-10 bg-gray-200 rounded w-1/2" />
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 animate-pulse flex flex-col gap-4">
+          <div className="h-6 bg-soft rounded w-1/3" />
+          <div className="h-10 bg-soft rounded" />
+          <div className="h-24 bg-soft rounded" />
+          <div className="h-10 bg-soft rounded w-1/2" />
         </div>
       </div>
     );
@@ -154,11 +153,10 @@ export default function CreateListingPage() {
 
   if (fetchError) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
-          <p className="text-sm text-gray-500">{fetchError}</p>
-          <button onClick={() => navigate('/listings/my')} className="mt-4 text-sm text-emerald-700 hover:underline">
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 text-center">
+          <p className="text-sm text-muted">{fetchError}</p>
+          <button onClick={() => navigate('/listings/my')} className="mt-4 text-sm link">
             Back to my listings
           </button>
         </div>
@@ -167,14 +165,9 @@ export default function CreateListingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-10 mb-20">
-        <h1 className="text-xl font-bold text-gray-900 mb-6">
-          {isEditMode ? 'Edit listing' : 'Create a listing'}
-        </h1>
-
-        <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-xl p-6 flex flex-col gap-5">
+    <div className="min-h-full">
+      <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12">
+        <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-5">
 
           <InputField label="Title">
             <input
@@ -229,10 +222,10 @@ export default function CreateListingPage() {
 
           {!isEditMode && (
             <InputField label={`Images (${files.length}/5)`}>
-              <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl p-5 cursor-pointer hover:border-emerald-500 transition-colors">
-                <span className="text-xl mb-1">📷</span>
-                <span className="text-sm text-gray-500">Click to add photos</span>
-                <span className="text-xs text-gray-400 mt-0.5">JPEG or PNG, max 5 MB each, up to 5 images</span>
+              <label className="flex flex-col items-center justify-center border-2 border-dashed border-ink/30 rounded-card bg-cream p-6 cursor-pointer hover:border-ink/50 transition-colors">
+                <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-soft text-ink mb-2"><Icon name="camera" size={22} /></span>
+                <span className="text-sm text-muted">Click to add photos</span>
+                <span className="text-xs text-muted mt-0.5">JPEG or PNG, max 5 MB each, up to 5 images</span>
                 <input
                   type="file"
                   accept="image/jpeg,image/png"
@@ -245,12 +238,12 @@ export default function CreateListingPage() {
               {previews.length > 0 && (
                 <div className="flex gap-2 flex-wrap mt-2">
                   {previews.map((src, i) => (
-                    <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border border-gray-200">
+                    <div key={i} className="relative w-20 h-20 rounded-xl overflow-hidden border border-line">
                       <img src={src} alt={`Preview ${i + 1}`} className="w-full h-full object-cover" />
                       <button
                         type="button"
                         onClick={() => removeFile(i)}
-                        className="absolute top-0.5 right-0.5 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs leading-none"
+                        className="absolute top-0.5 right-0.5 bg-danger text-white rounded-full w-5 h-5 flex items-center justify-center text-xs leading-none"
                       >
                         ×
                       </button>
@@ -262,27 +255,27 @@ export default function CreateListingPage() {
           )}
 
           {isEditMode && (
-            <p className="text-xs text-gray-400 bg-gray-50 border border-gray-200 rounded-lg px-3 py-2">
+            <p className="text-xs text-muted bg-cream border border-line rounded-xl px-3 py-2">
               Images cannot be changed after a listing is posted.
             </p>
           )}
 
           {error && (
-            <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
+            <p className="alert alert-error">{error}</p>
           )}
 
           <div className="flex gap-3">
             <button
               type="button"
               onClick={() => navigate(isEditMode ? `/listings/${listingId}` : '/listings/my')}
-              className="flex-1 border border-gray-300 text-gray-700 py-2.5 rounded-lg text-sm font-medium hover:border-gray-400 transition-colors"
+              className="btn btn-ghost flex-1 py-2.5"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 bg-emerald-700 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed text-sm"
+              className="btn btn-accent flex-1 py-2.5 text-sm"
             >
               {loading ? (isEditMode ? 'Saving…' : 'Publishing…') : (isEditMode ? 'Save changes' : 'Publish listing')}
             </button>

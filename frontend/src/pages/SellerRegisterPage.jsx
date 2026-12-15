@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
+import { Icon, Stepper } from '../components/ui';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import PasswordInput from '../components/PasswordInput';
@@ -87,28 +87,21 @@ export default function SellerRegisterPage() {
   // ── Step 1: Registration form ───────────────────────────────────────────────
   if (step === 1) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
+      <div className="min-h-full">
         <div className="max-w-md mx-auto mt-12 mb-20 px-4">
-          <div className="bg-white border border-gray-200 rounded-xl p-8 flex flex-col gap-5">
+          <div className="card p-8 flex flex-col gap-5">
             <div>
-              <div className="flex items-center gap-2 text-xs text-gray-400 mb-3">
-                <span className="bg-emerald-700 text-white rounded-full w-5 h-5 flex items-center justify-center font-semibold">1</span>
-                <span className="text-gray-300">─────</span>
-                <span className="border border-gray-200 rounded-full w-5 h-5 flex items-center justify-center text-gray-400">2</span>
-                <span className="text-gray-300">─────</span>
-                <span className="border border-gray-200 rounded-full w-5 h-5 flex items-center justify-center text-gray-400">3</span>
-              </div>
-              <h1 className="text-xl font-bold text-gray-900">Create a seller account</h1>
-              <p className="text-sm text-gray-500 mt-1">
+              <div className="mb-4"><Stepper current={1} /></div>
+              <h1 className="h-display text-3xl md:text-4xl">Create a seller account</h1>
+              <p className="text-sm text-muted mt-1">
                 Already have an account?{' '}
-                <Link to="/#signin" className="text-emerald-700 hover:underline">Sign in</Link>
+                <Link to="/#signin" className="link">Sign in</Link>
               </p>
             </div>
 
             <form onSubmit={handleRegister} className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">Full name</label>
+                <label className="label">Full name</label>
                 <input
                   type="text"
                   name="full_name"
@@ -116,11 +109,11 @@ export default function SellerRegisterPage() {
                   onChange={handleChange}
                   required
                   placeholder="Idris Kulubi"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className="field"
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">Strathmore email</label>
+                <label className="label">Strathmore email</label>
                 <input
                   type="email"
                   name="email"
@@ -128,11 +121,11 @@ export default function SellerRegisterPage() {
                   onChange={handleChange}
                   required
                   placeholder="idris@strathmore.edu"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className="field"
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">Password</label>
+                <label className="label">Password</label>
                 <PasswordInput
                   name="password"
                   value={form.password}
@@ -140,12 +133,12 @@ export default function SellerRegisterPage() {
                   required
                   minLength={6}
                   placeholder="••••••••"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent w-full"
+                  className="field"
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <label className="text-sm font-medium text-gray-700">
-                  Phone number <span className="text-gray-400 font-normal">(optional)</span>
+                <label className="label">
+                  Phone number <span className="text-muted font-normal">(optional)</span>
                 </label>
                 <input
                   type="tel"
@@ -153,16 +146,16 @@ export default function SellerRegisterPage() {
                   value={form.phone_number}
                   onChange={handleChange}
                   placeholder="0712 345 678"
-                  className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                  className="field"
                 />
               </div>
               {error && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
+                <p className="alert alert-error">{error}</p>
               )}
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-emerald-700 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="btn btn-accent py-2.5"
               >
                 {loading ? 'Creating account…' : 'Continue'}
               </button>
@@ -176,35 +169,28 @@ export default function SellerRegisterPage() {
   // ── Step 2: Student ID upload ───────────────────────────────────────────────
   if (step === 2) {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <Navbar />
+      <div className="min-h-full">
         <div className="max-w-md mx-auto mt-12 mb-20 px-4">
-          <div className="bg-white border border-gray-200 rounded-xl p-8 flex flex-col gap-5">
+          <div className="card p-8 flex flex-col gap-5">
             <div>
-              <div className="flex items-center gap-2 text-xs text-gray-400 mb-3">
-                <span className="bg-emerald-700 text-white rounded-full w-5 h-5 flex items-center justify-center font-semibold">✓</span>
-                <span className="text-emerald-300">─────</span>
-                <span className="bg-emerald-700 text-white rounded-full w-5 h-5 flex items-center justify-center font-semibold">2</span>
-                <span className="text-gray-300">─────</span>
-                <span className="border border-gray-200 rounded-full w-5 h-5 flex items-center justify-center text-gray-400">3</span>
-              </div>
-              <h1 className="text-xl font-bold text-gray-900">Upload your student ID</h1>
-              <p className="text-sm text-gray-500 mt-1">
+              <div className="mb-4"><Stepper current={2} /></div>
+              <h1 className="h-display text-3xl md:text-4xl">Upload your student ID</h1>
+              <p className="text-sm text-muted mt-1">
                 An admin will review the image to confirm active enrolment. The image is deleted immediately upon approval.
               </p>
             </div>
 
             <form onSubmit={handleUpload} className="flex flex-col gap-4">
               <div className="flex flex-col gap-2">
-                <label className="text-sm font-medium text-gray-700">Student ID photo</label>
-                <label className="flex flex-col items-center justify-center border-2 border-dashed border-gray-300 rounded-xl p-6 cursor-pointer hover:border-emerald-500 transition-colors">
+                <label className="label">Student ID photo</label>
+                <label className="flex flex-col items-center justify-center border-2 border-dashed border-ink/30 rounded-card bg-cream p-6 cursor-pointer hover:border-ink/50 transition-colors">
                   {preview ? (
-                    <img src={preview} alt="ID preview" className="max-h-40 rounded-lg object-contain" />
+                    <img src={preview} alt="ID preview" className="max-h-40 rounded-xl object-contain" />
                   ) : (
                     <>
-                      <span className="text-2xl mb-2">📷</span>
-                      <span className="text-sm text-gray-500">Click to select image</span>
-                      <span className="text-xs text-gray-400 mt-1">JPEG or PNG, max 5 MB</span>
+                      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-soft text-ink mb-2"><Icon name="camera" size={22} /></span>
+                      <span className="text-sm text-muted">Click to select image</span>
+                      <span className="text-xs text-muted mt-1">JPEG or PNG, max 5 MB</span>
                     </>
                   )}
                   <input
@@ -215,17 +201,17 @@ export default function SellerRegisterPage() {
                   />
                 </label>
                 {file && (
-                  <p className="text-xs text-gray-500 truncate">{file.name}</p>
+                  <p className="text-xs text-muted truncate">{file.name}</p>
                 )}
               </div>
 
               {error && (
-                <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>
+                <p className="alert alert-error">{error}</p>
               )}
               <button
                 type="submit"
                 disabled={loading || !file}
-                className="bg-emerald-700 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                className="btn btn-accent py-2.5"
               >
                 {loading ? 'Uploading…' : 'Submit for review'}
               </button>
@@ -238,25 +224,18 @@ export default function SellerRegisterPage() {
 
   // ── Step 3: Pending approval ────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
+    <div className="min-h-full">
       <div className="max-w-md mx-auto mt-20 mb-20 px-4">
-        <div className="bg-white border border-gray-200 rounded-xl p-8 flex flex-col items-center text-center gap-4">
-          <div className="flex items-center gap-2 text-xs text-gray-400 mb-1">
-            <span className="bg-emerald-700 text-white rounded-full w-5 h-5 flex items-center justify-center font-semibold">✓</span>
-            <span className="text-emerald-300">─────</span>
-            <span className="bg-emerald-700 text-white rounded-full w-5 h-5 flex items-center justify-center font-semibold">✓</span>
-            <span className="text-emerald-300">─────</span>
-            <span className="bg-emerald-700 text-white rounded-full w-5 h-5 flex items-center justify-center font-semibold">3</span>
-          </div>
-          <span className="text-4xl">⏳</span>
-          <h2 className="text-lg font-semibold text-gray-900">Application submitted</h2>
-          <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
+        <div className="card p-8 flex flex-col items-center text-center gap-4">
+          <div className="mb-1"><Stepper current={3} /></div>
+          <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft text-ink"><Icon name="hourglass" size={28} /></span>
+          <h2 className="h-display text-3xl">Application <span className="hand-underline">submitted</span></h2>
+          <p className="text-sm text-muted leading-relaxed max-w-xs">
             Your student ID is under review. Once approved, you will receive an M-Pesa prompt for the refundable security deposit, after which your seller account will be activated.
           </p>
           <button
             onClick={() => navigate('/listings')}
-            className="mt-2 text-sm text-emerald-700 hover:underline"
+            className="btn btn-ink mt-2"
           >
             Browse listings while you wait
           </button>
