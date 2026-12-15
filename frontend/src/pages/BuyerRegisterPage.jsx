@@ -40,15 +40,15 @@ export default function BuyerRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-cream">
       <Navbar />
       <div className="max-w-md mx-auto mt-12 mb-20 px-4">
-        <div className="bg-white border border-gray-200 rounded-xl p-8 flex flex-col gap-5">
+        <div className="card p-8 flex flex-col gap-5">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">Create a buyer account</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 className="h-display text-3xl md:text-4xl">Create a buyer account</h1>
+            <p className="text-sm text-muted mt-1">
               Already have an account?{' '}
-              <Link to="/#signin" className="text-emerald-700 hover:underline">
+              <Link to="/#signin" className="link">
                 Sign in
               </Link>
             </p>
@@ -56,7 +56,7 @@ export default function BuyerRegisterPage() {
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">Full name</label>
+              <label className="label">Full name</label>
               <input
                 type="text"
                 name="full_name"
@@ -64,12 +64,12 @@ export default function BuyerRegisterPage() {
                 onChange={handleChange}
                 required
                 placeholder="Ada Okonkwo"
-                className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                className="field"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">Email</label>
+              <label className="label">Email</label>
               <input
                 type="email"
                 name="email"
@@ -77,12 +77,12 @@ export default function BuyerRegisterPage() {
                 onChange={handleChange}
                 required
                 placeholder="ada@strathmore.edu"
-                className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                className="field"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">Password</label>
+              <label className="label">Password</label>
               <PasswordInput
                 name="password"
                 value={form.password}
@@ -90,13 +90,13 @@ export default function BuyerRegisterPage() {
                 required
                 minLength={6}
                 placeholder="••••••••"
-                className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent w-full"
+                className="field"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium text-gray-700">
-                Phone number <span className="text-gray-400 font-normal">(optional)</span>
+              <label className="label">
+                Phone number <span className="text-muted font-normal">(optional)</span>
               </label>
               <input
                 type="tel"
@@ -104,12 +104,12 @@ export default function BuyerRegisterPage() {
                 value={form.phone_number}
                 onChange={handleChange}
                 placeholder="0712 345 678"
-                className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
+                className="field"
               />
             </div>
 
             {error && (
-              <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+              <p className="alert alert-error">
                 {error}
               </p>
             )}
@@ -117,13 +117,13 @@ export default function BuyerRegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="bg-emerald-700 text-white py-2.5 rounded-lg font-medium hover:bg-emerald-800 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+              className="btn btn-accent py-2.5"
             >
               {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
 
-          <p className="text-xs text-gray-400 text-center leading-relaxed">
+          <p className="text-xs text-muted text-center leading-relaxed">
             By registering you confirm you are a currently enrolled Strathmore University student.
           </p>
         </div>

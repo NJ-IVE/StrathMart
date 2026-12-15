@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Navbar from '../components/Navbar';
 import ListingCard from '../components/ListingCard';
 import api from '../services/api';
+import { EmptyState, Icon } from '../components/ui';
 
 const CATEGORIES = ['All', 'Textbooks', 'Electronics', 'Clothing', 'Services', 'Food', 'Other'];
 const CONDITIONS = [
@@ -15,7 +17,8 @@ export default function ListingFeedPage() {
   const [listings, setListings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [search, setSearch] = useState('');
+  const [searchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get('q') || '');
   const [category, setCategory] = useState('All');
   const [condition, setCondition] = useState('');
 
@@ -48,19 +51,31 @@ export default function ListingFeedPage() {
   }, [fetchListings, search]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-cream">
       <Navbar />
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-10">
+
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+          <h1 className="h-display text-4xl md:text-5xl">
+            What&apos;s on <span className="hand-underline">offer</span>
+          </h1>
+          {!loading && !error && (
+            <span className="sticker">
+              {listings.length} {listings.length === 1 ? 'listing' : 'listings'}
+            </span>
+          )}
+        </div>
 
         {/* Search bar */}
-        <div className="mb-6">
+        <div className="relative mb-5">
+          <Icon name="search" size={20} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-muted" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search listings…"
-            className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white"
+            className="field rounded-full py-4 pl-[3.25rem] text-base shadow-float"
           />
         </div>
 
@@ -72,10 +87,10 @@ export default function ListingFeedPage() {
               <button
                 key={cat}
                 onClick={() => setCategory(cat)}
-                className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-colors ${
+                className={`min-h-[38px] rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                   category === cat
-                    ? 'bg-emerald-700 text-white border-emerald-700'
-                    : 'bg-white text-gray-600 border-gray-200 hover:border-emerald-400'
+                    ? 'bg-ink text-cream'
+                    : 'bg-card text-ink border border-line hover:border-ink/40'
                 }`}
               >
                 {cat}
@@ -86,7 +101,7 @@ export default function ListingFeedPage() {
           <select
             value={condition}
             onChange={(e) => setCondition(e.target.value)}
-            className="text-xs border border-gray-200 rounded-full px-3 py-1.5 bg-white text-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
+            className="min-h-[38px] cursor-pointer rounded-full border-2 border-dashed border-ink/40 bg-card px-4 py-1.5 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
           >
             {CONDITIONS.map((c) => (
               <option key={c.value} value={c.value}>{c.label}</option>
@@ -98,11 +113,11 @@ export default function ListingFeedPage() {
         {loading && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[...Array(6)].map((_, i) => (
-              <div key={i} className="bg-white border border-gray-200 rounded-xl overflow-hidden animate-pulse">
-                <div className="aspect-video bg-gray-100" />
+              <div key={i} className="card overflow-hidden animate-pulse">
+                <div className="m-2 mb-0 aspect-[4/3] skeleton rounded-[16px]" />
                 <div className="p-4 flex flex-col gap-2">
-                  <div className="h-4 bg-gray-100 rounded w-3/4" />
-                  <div className="h-4 bg-gray-100 rounded w-1/3" />
+                  <div className="h-4 bg-soft rounded w-3/4" />
+                  <div className="h-4 bg-soft rounded w-1/3" />
                 </div>
               </div>
             ))}
@@ -110,22 +125,22 @@ export default function ListingFeedPage() {
         )}
 
         {!loading && error && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>
+          <EmptyState icon="warning" title="Couldn’t load listings" text={error}>
+            <button onClick={fetchListings} className="btn btn-ink">Try again</button>
+          </EmptyState>
         )}
 
         {!loading && !error && listings.length === 0 && (
-          <div className="text-center py-20">
-            <span className="text-4xl">🔍</span>
-            <p className="mt-4 text-gray-500 text-sm">No listings found.</p>
+          <EmptyState icon="search" title="No listings found" text="Try another search or category.">
             {(search || category !== 'All' || condition) && (
               <button
                 onClick={() => { setSearch(''); setCategory('All'); setCondition(''); }}
-                className="mt-3 text-sm text-emerald-700 hover:underline"
+                className="btn btn-ink"
               >
                 Clear filters
               </button>
             )}
-          </div>
+          </EmptyState>
         )}
 
         {!loading && !error && listings.length > 0 && (

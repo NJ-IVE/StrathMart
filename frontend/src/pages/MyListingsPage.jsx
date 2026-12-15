@@ -1,16 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { Icon, PricePlate } from '../components/ui';
+import { STATUS_STYLES } from '../lib/labels';
 import api from '../services/api';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
-
-const STATUS_COLORS = {
-  draft:   'bg-gray-100 text-gray-600 border-gray-200',
-  active:  'bg-emerald-50 text-emerald-700 border-emerald-200',
-  sold:    'bg-blue-50 text-blue-700 border-blue-200',
-  removed: 'bg-red-50 text-red-600 border-red-200',
-};
 
 const VALID_TRANSITIONS = {
   draft:  ['active'],
@@ -77,17 +72,17 @@ export default function MyListingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-cream">
       <Navbar />
       <div className="max-w-4xl mx-auto px-4 py-10 mb-20">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-xl font-bold text-gray-900">My Listings</h1>
-            <p className="text-sm text-gray-500 mt-0.5">{listings.length} listing{listings.length !== 1 ? 's' : ''}</p>
+            <h1 className="h-display text-3xl md:text-4xl">My Listings</h1>
+            <p className="text-sm text-muted mt-0.5">{listings.length} listing{listings.length !== 1 ? 's' : ''}</p>
           </div>
           <button
             onClick={() => navigate('/listings/create')}
-            className="bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-emerald-800 transition-colors"
+            className="btn btn-accent px-4 py-2 text-sm"
           >
             + New listing
           </button>
@@ -96,11 +91,11 @@ export default function MyListingsPage() {
         {loading && (
           <div className="flex flex-col gap-3">
             {[...Array(3)].map((_, i) => (
-              <div key={i} className="bg-white border border-gray-200 rounded-xl p-4 animate-pulse flex gap-4">
-                <div className="w-20 h-20 bg-gray-100 rounded-lg flex-shrink-0" />
+              <div key={i} className="card p-4 animate-pulse flex gap-4">
+                <div className="w-24 h-24 skeleton rounded-2xl flex-shrink-0" />
                 <div className="flex-1 flex flex-col gap-2">
-                  <div className="h-4 bg-gray-100 rounded w-2/3" />
-                  <div className="h-3 bg-gray-100 rounded w-1/4" />
+                  <div className="h-4 bg-soft rounded w-2/3" />
+                  <div className="h-3 bg-soft rounded w-1/4" />
                 </div>
               </div>
             ))}
@@ -108,16 +103,16 @@ export default function MyListingsPage() {
         )}
 
         {!loading && error && (
-          <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{error}</p>
+          <p className="alert alert-error">{error}</p>
         )}
 
         {!loading && !error && listings.length === 0 && (
-          <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
-            <span className="text-4xl">📦</span>
-            <p className="mt-4 text-sm text-gray-500">You have no listings yet.</p>
+          <div className="card p-12 text-center">
+            <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft text-ink"><Icon name="box" size={28} /></span>
+            <p className="mt-4 text-sm text-muted">You have no listings yet.</p>
             <button
               onClick={() => navigate('/listings/create')}
-              className="mt-4 text-sm text-emerald-700 hover:underline"
+              className="mt-4 text-sm link"
             >
               Create your first listing
             </button>
@@ -132,15 +127,15 @@ export default function MyListingsPage() {
               const isUpdating = updating === listing.listing_id;
 
               return (
-                <div key={listing.listing_id} className="bg-white border border-gray-200 rounded-xl p-4 flex gap-4">
+                <div key={listing.listing_id} className="card p-4 flex gap-4">
                   {/* Thumbnail */}
                   <div
                     onClick={() => navigate(`/listings/${listing.listing_id}`)}
-                    className="w-20 h-20 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0 cursor-pointer flex items-center justify-center text-gray-300 text-2xl"
+                    className="w-24 h-24 rounded-2xl overflow-hidden bg-soft flex-shrink-0 cursor-pointer flex items-center justify-center text-ink/25 text-2xl"
                   >
                     {imageUrl ? (
                       <img src={imageUrl} alt={listing.title} className="w-full h-full object-cover" />
-                    ) : '📦'}
+                    ) : <Icon name="box" size={28} strokeWidth={1.5} />}
                   </div>
 
                   {/* Info */}
@@ -148,16 +143,16 @@ export default function MyListingsPage() {
                     <div className="flex items-start justify-between gap-2">
                       <h3
                         onClick={() => navigate(`/listings/${listing.listing_id}`)}
-                        className="text-sm font-semibold text-gray-900 truncate cursor-pointer hover:text-emerald-700 transition-colors"
+                        className="font-display text-lg font-bold text-ink truncate cursor-pointer hover:underline decoration-accent decoration-2 underline-offset-4"
                       >
                         {listing.title}
                       </h3>
-                      <span className={`text-xs px-2 py-0.5 rounded-full border flex-shrink-0 ${STATUS_COLORS[listing.status] || STATUS_COLORS.draft}`}>
+                      <span className={`rounded-lg px-2.5 py-0.5 font-display text-xs font-bold capitalize -rotate-2 flex-shrink-0 ${STATUS_STYLES[listing.status] || STATUS_STYLES.draft}`}>
                         {listing.status}
                       </span>
                     </div>
-                    <p className="text-sm font-bold text-gray-900 mt-1">KSh {Number(listing.price).toLocaleString()}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{listing.category}</p>
+                    <div className="mt-2"><PricePlate amount={listing.price} size="sm" tilt={false} /></div>
+                    <p className="text-xs text-muted mt-0.5">{listing.category}</p>
 
                     {/* Actions */}
                     <div className="flex flex-wrap gap-2 mt-3">
@@ -165,7 +160,7 @@ export default function MyListingsPage() {
                         <button
                           onClick={() => navigate(`/listings/${listing.listing_id}/edit`)}
                           disabled={isUpdating}
-                          className="text-xs border border-gray-200 text-gray-600 px-3 py-1 rounded-lg hover:border-gray-300 transition-colors disabled:opacity-50"
+                          className="btn btn-ghost btn-sm text-xs px-3 py-1"
                         >
                           Edit
                         </button>
@@ -188,7 +183,7 @@ export default function MyListingsPage() {
                         <button
                           onClick={() => handleDelete(listing.listing_id)}
                           disabled={isUpdating}
-                          className="text-xs border border-red-200 text-red-500 px-3 py-1 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+                          className="btn btn-danger btn-sm text-xs px-3 py-1"
                         >
                           Delete
                         </button>
