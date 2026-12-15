@@ -20,7 +20,7 @@
 @layer components {
   /* Surfaces */
   .card {
-    @apply bg-card rounded-card border border-line;
+    @apply bg-card rounded-card border border-ink/[0.06] shadow-[0_1px_2px_rgba(15,29,51,0.04),0_12px_32px_-18px_rgba(15,29,51,0.18)];
   }
   .card-soft {
     @apply bg-soft rounded-card;

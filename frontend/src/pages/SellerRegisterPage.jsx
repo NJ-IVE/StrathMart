@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { Icon, Stepper } from '../components/ui';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
@@ -88,8 +87,7 @@ export default function SellerRegisterPage() {
   // ── Step 1: Registration form ───────────────────────────────────────────────
   if (step === 1) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
+      <div className="min-h-full">
         <div className="max-w-md mx-auto mt-12 mb-20 px-4">
           <div className="card p-8 flex flex-col gap-5">
             <div>
@@ -171,8 +169,7 @@ export default function SellerRegisterPage() {
   // ── Step 2: Student ID upload ───────────────────────────────────────────────
   if (step === 2) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
+      <div className="min-h-full">
         <div className="max-w-md mx-auto mt-12 mb-20 px-4">
           <div className="card p-8 flex flex-col gap-5">
             <div>
@@ -227,8 +224,7 @@ export default function SellerRegisterPage() {
 
   // ── Step 3: Pending approval ────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
+    <div className="min-h-full">
       <div className="max-w-md mx-auto mt-20 mb-20 px-4">
         <div className="card p-8 flex flex-col items-center text-center gap-4">
           <div className="mb-1"><Stepper current={3} /></div>

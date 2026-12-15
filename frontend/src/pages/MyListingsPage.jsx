@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { Icon, PricePlate } from '../components/ui';
 import { STATUS_STYLES } from '../lib/labels';
 import api from '../services/api';
@@ -72,13 +71,11 @@ export default function MyListingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-4xl mx-auto px-4 py-10 mb-20">
+    <div className="min-h-full">
+      <div className="max-w-5xl px-4 md:px-8 pt-2 pb-12">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="h-display text-3xl md:text-4xl">My Listings</h1>
-            <p className="text-sm text-muted mt-0.5">{listings.length} listing{listings.length !== 1 ? 's' : ''}</p>
+            <span className="sticker">{listings.length} listing{listings.length !== 1 ? 's' : ''}</span>
           </div>
           <button
             onClick={() => navigate('/listings/create')}

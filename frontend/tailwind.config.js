@@ -27,7 +27,7 @@ export default {
         display: ['"Bricolage Grotesque Variable"', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
-        card: '22px',
+        card: '26px',
       },
       boxShadow: {
         float: '0 10px 30px -12px rgba(15, 29, 51, 0.16)',

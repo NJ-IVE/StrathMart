@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import PasswordInput from '../components/PasswordInput';
@@ -40,8 +39,7 @@ export default function BuyerRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
+    <div className="min-h-full">
       <div className="max-w-md mx-auto mt-12 mb-20 px-4">
         <div className="card p-8 flex flex-col gap-5">
           <div>

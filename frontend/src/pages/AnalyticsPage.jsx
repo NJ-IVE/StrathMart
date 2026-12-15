@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
-import Navbar from '../components/Navbar';
 import api from '../services/api';
 
 // Chart colours: StrathMart's navy family plus marigold and green, checked for
@@ -54,9 +53,8 @@ export default function AnalyticsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
-        <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="min-h-full">
+        <div className="px-4 md:px-8 pt-2 pb-12">
           <p className="text-sm text-muted">Loading analytics…</p>
         </div>
       </div>
@@ -65,9 +63,8 @@ export default function AnalyticsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
-        <div className="max-w-6xl mx-auto px-4 py-10">
+      <div className="min-h-full">
+        <div className="px-4 md:px-8 pt-2 pb-12">
           <p className="alert alert-error">{error}</p>
         </div>
       </div>
@@ -83,11 +80,8 @@ export default function AnalyticsPage() {
   }));
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-6xl mx-auto px-4 py-10 mb-20">
-        <h1 className="h-display text-3xl md:text-4xl mb-6">Platform Analytics</h1>
-
+    <div className="min-h-full">
+      <div className="px-4 md:px-8 pt-2 pb-12">
         {/* Stat cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           <StatCard label="Total Users" value={totalUsers} />

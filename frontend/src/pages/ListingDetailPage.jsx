@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import VerifiedBadge from '../components/VerifiedBadge';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
@@ -48,9 +47,8 @@ export default function ListingDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
-        <div className="max-w-5xl mx-auto px-4 py-10 animate-pulse">
+      <div className="min-h-full">
+        <div className="max-w-5xl px-4 md:px-8 pt-2 pb-12 animate-pulse">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="aspect-[4/3] skeleton rounded-[28px]" />
             <div className="flex flex-col gap-4">
@@ -67,8 +65,7 @@ export default function ListingDetailPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
+      <div className="min-h-full">
         <div className="max-w-xl mx-auto px-4 py-16">
           <EmptyState icon="warning" title="Listing unavailable" text={error}>
             <button onClick={() => navigate('/listings')} className="btn btn-ink">
@@ -91,9 +88,8 @@ export default function ListingDetailPage() {
   const isVerified = listing.can_publish === true || listing.verification_status === 'approved';
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-5xl mx-auto px-4 py-8 md:py-10">
+    <div className="min-h-full">
+      <div className="max-w-5xl px-4 md:px-8 pt-2 pb-12">
 
         {/* Back link */}
         <div className="mb-6 flex items-center gap-3">

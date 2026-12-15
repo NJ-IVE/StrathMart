@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { Icon } from '../components/ui';
 import RatingStars from '../components/RatingStars';
 import { useAuth } from '../hooks/useAuth';
@@ -32,9 +31,8 @@ export default function UserProfilePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-12 animate-pulse flex flex-col gap-4">
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 animate-pulse flex flex-col gap-4">
           <div className="h-16 w-16 bg-soft rounded-full" />
           <div className="h-6 bg-soft rounded w-1/3" />
           <div className="h-4 bg-soft rounded w-1/4" />
@@ -45,9 +43,8 @@ export default function UserProfilePage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 text-center">
           <p className="text-sm text-muted">{error}</p>
           <button onClick={() => navigate('/listings')} className="mt-4 text-sm link">
             Back to listings
@@ -67,9 +64,8 @@ export default function UserProfilePage() {
     : (ratings[0]?.ratee_name || ratings[0]?.full_name || 'Strathmore Student');
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-10 mb-20">
+    <div className="min-h-full">
+      <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12">
 
         {/* Profile header */}
         <div className="card p-6 flex flex-col gap-4 mb-6">

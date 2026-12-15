@@ -26,6 +26,8 @@ const ICON_PATHS = {
   plus: <path d="M12 5v14M5 12h14" />,
   card: (<><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="M3 10h18M7 15h3" /></>),
   user: (<><circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4" /></>),
+  grid: (<><rect x="4" y="4" width="6.5" height="6.5" rx="3.2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="3.2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="3.2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="3.2" /></>),
+  chart: (<><rect x="3.5" y="4" width="17" height="16" rx="3" /><path d="m7 15 3.5-3.5 3 2.5L17 9.5" /></>),
   settings: (<><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></>),
   logout: (<><path d="M14 4.5H6.5v15H14" /><path d="M10.5 12H20m-3.5-3.5L20 12l-3.5 3.5" /></>),
   hourglass: <path d="M7 3.5h10M7 20.5h10M8 3.5c0 4.5 8 4.5 8 8.5s-8 4-8 8.5M16 3.5c0 4.5-8 4.5-8 8.5s8 4 8 8.5" />,

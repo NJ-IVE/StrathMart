@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import ListingCard from '../components/ListingCard';
 import api from '../services/api';
 import { EmptyState, Icon } from '../components/ui';
@@ -51,21 +50,9 @@ export default function ListingFeedPage() {
   }, [fetchListings, search]);
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
+    <div className="min-h-full">
 
-      <div className="max-w-6xl mx-auto px-4 py-10">
-
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <h1 className="h-display text-4xl md:text-5xl">
-            What&apos;s on <span className="hand-underline">offer</span>
-          </h1>
-          {!loading && !error && (
-            <span className="sticker">
-              {listings.length} {listings.length === 1 ? 'listing' : 'listings'}
-            </span>
-          )}
-        </div>
+      <div className="px-4 md:px-8 pt-2 pb-12">
 
         {/* Search bar */}
         <div className="relative mb-5">
@@ -107,6 +94,11 @@ export default function ListingFeedPage() {
               <option key={c.value} value={c.value}>{c.label}</option>
             ))}
           </select>
+          {!loading && !error && (
+            <span className="sticker ml-auto">
+              {listings.length} {listings.length === 1 ? 'listing' : 'listings'}
+            </span>
+          )}
         </div>
 
         {/* States */}

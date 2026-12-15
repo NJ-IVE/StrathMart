@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import api from '../services/api';
 
 export default function ForgotPasswordPage() {
@@ -27,8 +26,7 @@ export default function ForgotPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
+    <div className="min-h-full">
       <div className="max-w-md mx-auto mt-16 mb-20 px-4">
         <div className="card p-8 flex flex-col gap-5">
           <div>
