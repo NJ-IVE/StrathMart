@@ -1,47 +1,76 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import Navbar from '../components/Navbar';
+import { Bunting, PhoneIllustration } from '../components/ui';
+
+const STEPS = [
+  'Open the M-Pesa prompt on your phone',
+  'Confirm the amount and recipient',
+  'Enter your M-Pesa PIN',
+  'Wait for confirmation SMS',
+];
 
 export default function TransactionConfirmPage() {
   const { transactionId } = useParams();
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-cream">
       <Navbar />
-      <div className="max-w-md mx-auto mt-20 mb-20 px-4">
-        <div className="bg-white border border-gray-200 rounded-xl p-8 flex flex-col items-center text-center gap-4">
-          <span className="text-5xl">📱</span>
-          <h1 className="text-lg font-bold text-gray-900">Check your phone</h1>
-          <p className="text-sm text-gray-500 leading-relaxed max-w-xs">
-            An M-Pesa payment prompt has been sent to your phone. Enter your PIN to complete the transaction.
-          </p>
-          <div className="w-full bg-gray-50 border border-gray-200 rounded-xl p-4 text-left flex flex-col gap-1">
-            <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">What to do</p>
-            <ol className="text-sm text-gray-600 flex flex-col gap-1 mt-1 list-decimal list-inside">
-              <li>Open the M-Pesa prompt on your phone</li>
-              <li>Confirm the amount and recipient</li>
-              <li>Enter your M-Pesa PIN</li>
-              <li>Wait for confirmation SMS</li>
-            </ol>
-          </div>
-          {transactionId && (
-            <p className="text-xs text-gray-400">
-              Reference: <span className="font-mono">{transactionId.slice(0, 8)}…</span>
+      <div className="max-w-md mx-auto mt-10 mb-20 px-4">
+        <div className="card overflow-hidden shadow-float">
+          {/* Illustration header, like Njia's "Report received" screen */}
+          <div className="relative bg-mint px-6 pt-10">
+            <Bunting className="absolute inset-x-0 top-0 h-10 w-full" />
+            <p className="relative mt-2 -rotate-3 font-display text-3xl font-extrabold tracking-tight text-ink">
+              ASANTE!
             </p>
-          )}
-          <div className="flex flex-col gap-2 w-full pt-2">
-            <button
-              onClick={() => navigate('/listings')}
-              className="w-full bg-emerald-700 text-white py-2.5 rounded-xl text-sm font-medium hover:bg-emerald-800 transition-colors"
-            >
-              Back to listings
-            </button>
-            <button
-              onClick={() => navigate(-2)}
-              className="w-full border border-gray-200 text-gray-600 py-2.5 rounded-xl text-sm font-medium hover:border-gray-300 transition-colors"
-            >
-              Return to chat
-            </button>
+            <PhoneIllustration className="relative -mb-1 mt-2 w-full" />
+          </div>
+
+          <div className="flex flex-col gap-5 p-7">
+            <div>
+              <h1 className="h-display text-4xl">
+                Check your <span className="hand-underline">phone</span>
+              </h1>
+              <p className="mt-3 text-sm text-muted leading-relaxed">
+                An M-Pesa payment prompt has been sent to your phone. Enter your PIN to complete the transaction.
+              </p>
+            </div>
+
+            <div className="card-soft p-5">
+              <p className="eyebrow">What to do</p>
+              <ol className="mt-3 flex flex-col gap-3">
+                {STEPS.map((step, i) => (
+                  <li key={step} className="flex items-center gap-3 text-sm text-ink">
+                    <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-ink font-display text-xs font-bold text-cream">
+                      {i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            {transactionId && (
+              <span className="sticker self-start text-xs">
+                Reference: <span className="font-mono">{transactionId.slice(0, 8)}…</span>
+              </span>
+            )}
+
+            <div className="flex flex-col gap-2 pt-1">
+              <button
+                onClick={() => navigate('/listings')}
+                className="btn btn-ink w-full"
+              >
+                Back to listings
+              </button>
+              <button
+                onClick={() => navigate(-2)}
+                className="btn btn-ghost w-full"
+              >
+                Return to chat
+              </button>
+            </div>
           </div>
         </div>
       </div>

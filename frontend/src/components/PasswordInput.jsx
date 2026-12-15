@@ -12,7 +12,7 @@ export default function PasswordInput({ className = '', ...props }) {
       <button
         type="button"
         onClick={() => setShow((s) => !s)}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-500 hover:text-gray-800 font-medium select-none"
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted hover:text-ink font-medium select-none"
       >
         {show ? 'Hide' : 'Show'}
       </button>

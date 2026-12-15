@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import Navbar from '../components/Navbar';
+import { Icon } from '../components/ui';
 import SellerApplicationCard from '../components/SellerApplicationCard';
 import api from '../services/api';
 
@@ -79,27 +80,27 @@ export default function AdminDashboardPage() {
     finally { setRemoving(null); }
   }
 
-  const TAB_CLS = (t) => `px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-    tab === t ? 'border-emerald-700 text-emerald-700' : 'border-transparent text-gray-500 hover:text-gray-700'
+  const TAB_CLS = (t) => `inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
+    tab === t ? 'bg-ink text-cream' : 'text-ink hover:bg-soft'
   }`;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-cream">
       <Navbar />
       <div className="max-w-4xl mx-auto px-4 py-10 mb-20">
-        <h1 className="text-xl font-bold text-gray-900 mb-6">Admin Dashboard</h1>
+        <h1 className="h-display text-3xl md:text-4xl mb-6">Admin Dashboard</h1>
 
         {/* Tabs */}
-        <div className="flex border-b border-gray-200 mb-6">
+        <div className="mb-6 inline-flex flex-wrap gap-1 rounded-full bg-card p-1 ring-1 ring-line">
           <button className={TAB_CLS('applications')} onClick={() => setTab('applications')}>
-            Seller Applications {applications.length > 0 && <span className="ml-1 text-xs bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded-full">{applications.length}</span>}
+            Seller Applications {applications.length > 0 && <span className="ml-1 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-ink">{applications.length}</span>}
           </button>
           <button className={TAB_CLS('listings')} onClick={() => setTab('listings')}>
             Listings
           </button>
           <button
             onClick={() => window.location.assign('/admin/analytics')}
-            className="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition-colors"
+            className="inline-flex min-h-[40px] items-center rounded-full px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-soft"
           >
             Analytics
           </button>
@@ -109,29 +110,29 @@ export default function AdminDashboardPage() {
         {tab === 'applications' && (
           <>
             <div className="flex justify-end mb-4">
-              <button onClick={fetchApplications} className="text-xs border border-gray-200 text-gray-600 px-3 py-1.5 rounded-lg hover:border-gray-300 transition-colors">Refresh</button>
+              <button onClick={fetchApplications} className="btn btn-ghost btn-sm text-xs px-3 py-1.5">Refresh</button>
             </div>
             {actionMessage && (
-              <div className="mb-4 bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-3">
-                <p className="text-sm text-emerald-700">{actionMessage}</p>
+              <div className="alert alert-ok mb-4">
+                <p className="text-sm text-ink">{actionMessage}</p>
               </div>
             )}
             {appLoading && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[...Array(3)].map((_, i) => (
-                  <div key={i} className="bg-white border border-gray-200 rounded-xl p-5 animate-pulse flex flex-col gap-3">
-                    <div className="h-4 bg-gray-100 rounded w-2/3" />
-                    <div className="h-32 bg-gray-100 rounded" />
-                    <div className="flex gap-2"><div className="flex-1 h-9 bg-gray-100 rounded-lg" /><div className="flex-1 h-9 bg-gray-100 rounded-lg" /></div>
+                  <div key={i} className="card p-5 animate-pulse flex flex-col gap-3">
+                    <div className="h-4 bg-soft rounded w-2/3" />
+                    <div className="h-32 bg-soft rounded" />
+                    <div className="flex gap-2"><div className="flex-1 h-9 bg-soft rounded-xl" /><div className="flex-1 h-9 bg-soft rounded-xl" /></div>
                   </div>
                 ))}
               </div>
             )}
-            {!appLoading && appError && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{appError}</p>}
+            {!appLoading && appError && <p className="alert alert-error">{appError}</p>}
             {!appLoading && !appError && applications.length === 0 && (
-              <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
-                <span className="text-4xl">✅</span>
-                <p className="mt-4 text-sm text-gray-500">No pending applications.</p>
+              <div className="card p-12 text-center">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft text-ink"><Icon name="check" size={28} /></span>
+                <p className="mt-4 text-sm text-muted">No pending applications.</p>
               </div>
             )}
             {!appLoading && !appError && applications.length > 0 && (
@@ -148,30 +149,30 @@ export default function AdminDashboardPage() {
         {tab === 'listings' && (
           <>
             <div className="flex justify-end mb-4">
-              <button onClick={fetchListings} className="text-xs border border-gray-200 text-gray-600 px-3 py-1.5 rounded-lg hover:border-gray-300 transition-colors">Refresh</button>
+              <button onClick={fetchListings} className="btn btn-ghost btn-sm text-xs px-3 py-1.5">Refresh</button>
             </div>
-            {listLoading && <p className="text-sm text-gray-400 py-8 text-center">Loading listings…</p>}
-            {!listLoading && listError && <p className="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">{listError}</p>}
+            {listLoading && <p className="text-sm text-muted py-8 text-center">Loading listings…</p>}
+            {!listLoading && listError && <p className="alert alert-error">{listError}</p>}
             {!listLoading && !listError && listings.length === 0 && (
-              <div className="bg-white border border-gray-200 rounded-xl p-12 text-center">
-                <span className="text-4xl">📦</span>
-                <p className="mt-4 text-sm text-gray-500">No active listings on the platform.</p>
+              <div className="card p-12 text-center">
+                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft text-ink"><Icon name="box" size={28} /></span>
+                <p className="mt-4 text-sm text-muted">No active listings on the platform.</p>
               </div>
             )}
             {!listLoading && !listError && listings.length > 0 && (
               <div className="flex flex-col gap-3">
                 {listings.map(listing => (
-                  <div key={listing.listing_id} className="bg-white border border-gray-200 rounded-xl px-4 py-3 flex items-center justify-between gap-4">
+                  <div key={listing.listing_id} className="card px-4 py-3 flex items-center justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-semibold text-gray-900 truncate">{listing.title}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">
+                      <p className="text-sm font-semibold text-ink truncate">{listing.title}</p>
+                      <p className="text-xs text-muted mt-0.5">
                         KSh {Number(listing.price).toLocaleString()} · {listing.category} · {listing.seller_name}
                       </p>
                     </div>
                     <button
                       onClick={() => handleRemoveListing(listing.listing_id)}
                       disabled={removing === listing.listing_id}
-                      className="flex-shrink-0 text-xs border border-red-200 text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+                      className="btn btn-danger btn-sm flex-shrink-0 text-xs px-3 py-1.5"
                     >
                       {removing === listing.listing_id ? '…' : 'Remove'}
                     </button>
