@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import AppShell from './components/AppShell';
 
 import LandingPage from './pages/LandingPage';
 import BuyerRegisterPage from './pages/BuyerRegisterPage';
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
+        <AppShell>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/register/buyer" element={<BuyerRegisterPage />} />
@@ -79,6 +81,7 @@ export default function App() {
           } />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
+        </AppShell>
       </AuthProvider>
     </BrowserRouter>
   );

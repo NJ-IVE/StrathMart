@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { Icon } from '../components/ui';
 import api from '../services/api';
 import PasswordInput from '../components/PasswordInput';
@@ -51,8 +50,7 @@ export default function ResetPasswordPage() {
 
   if (success) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
+      <div className="min-h-full">
         <div className="max-w-md mx-auto mt-16 px-4">
           <div className="card p-8 text-center flex flex-col items-center gap-3">
             <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-soft text-ink"><Icon name="check" size={28} /></span>
@@ -65,8 +63,7 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
+    <div className="min-h-full">
       <div className="max-w-md mx-auto mt-16 mb-20 px-4">
         <div className="card p-8 flex flex-col gap-5">
           <div>

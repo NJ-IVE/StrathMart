@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import ChatBubble from '../components/ChatBubble';
 import PaymentRequestBubble from '../components/PaymentRequestBubble';
 import { useAuth } from '../hooks/useAuth';
@@ -147,8 +146,7 @@ export default function ChatPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-cream"><Navbar />
-        <div className="max-w-xl mx-auto px-4 py-16">
+      <div className="min-h-full">        <div className="max-w-xl mx-auto px-4 py-16">
           <EmptyState icon="user" text="You must be signed in to view this conversation." />
         </div>
       </div>
@@ -157,8 +155,7 @@ export default function ChatPage() {
 
   if (isSeller && !buyerId) {
     return (
-      <div className="min-h-screen bg-cream"><Navbar />
-        <div className="max-w-xl mx-auto px-4 py-16">
+      <div className="min-h-full">        <div className="max-w-xl mx-auto px-4 py-16">
           <EmptyState icon="chat" text="No conversation selected. A buyer ID is required in the URL." />
         </div>
       </div>
@@ -167,8 +164,7 @@ export default function ChatPage() {
 
   if (loadError) {
     return (
-      <div className="min-h-screen bg-cream"><Navbar />
-        <div className="max-w-xl mx-auto px-4 py-16">
+      <div className="min-h-full">        <div className="max-w-xl mx-auto px-4 py-16">
           <EmptyState icon="warning" text={loadError}>
             <button onClick={() => navigate('/listings')} className="btn btn-ink">Back to listings</button>
           </EmptyState>
@@ -178,9 +174,8 @@ export default function ChatPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream flex flex-col">
-      <Navbar />
-      <div className="sticky top-[76px] z-10 border-b border-line bg-cream/95 backdrop-blur px-4 py-3">
+    <div className="flex min-h-[calc(100vh-4rem)] flex-col md:min-h-[calc(100vh-5rem)]">
+      <div className="sticky top-16 md:top-20 z-10 border-b border-line bg-cream/95 backdrop-blur px-4 py-3">
         <div className="max-w-2xl mx-auto flex items-center gap-3">
           <BackButton onClick={() => navigate(-1)} />
           <div className="min-w-0 flex-1">
@@ -213,7 +208,7 @@ export default function ChatPage() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="sticky bottom-0 bg-ink px-4 pb-4 pt-0">
+      <div className="sticky bottom-[72px] md:bottom-0 bg-ink px-4 pb-4 pt-0">
         <div className="zigzag -mx-4 mb-3" aria-hidden="true" />
         <div className="max-w-2xl mx-auto flex flex-col gap-2">
           {sendError && (

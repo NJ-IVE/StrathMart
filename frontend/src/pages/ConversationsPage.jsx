@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { Icon } from '../components/ui';
 import api from '../services/api';
 
@@ -39,11 +38,8 @@ export default function ConversationsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-10 mb-20">
-        <h1 className="h-display text-3xl md:text-4xl mb-6">Messages</h1>
-
+    <div className="min-h-full">
+      <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12">
         {loading && (
           <div className="flex flex-col gap-3">
             {[...Array(4)].map((_, i) => (

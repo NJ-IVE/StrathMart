@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import PasswordInput from '../components/PasswordInput';
@@ -58,12 +57,11 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
+    <div className="min-h-full">
 
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div className="max-w-6xl mx-auto px-4 pt-12 pb-16 md:pt-16 md:pb-20 grid gap-10 md:grid-cols-[1.1fr_1fr] items-center">
+        <div className="px-4 md:px-8 pt-6 pb-16 md:pt-8 md:pb-20 grid gap-10 md:grid-cols-[1.1fr_1fr] items-center">
           <div className="flex flex-col items-start gap-6">
             <span className="sticker">
               <Icon name="shield" size={15} /> Strathmore students only
@@ -105,7 +103,7 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section className="max-w-6xl mx-auto px-4 pb-16">
+      <section className="px-4 md:px-8 pb-16">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {FEATURES.map((f) => (
             <div key={f.title} className="card p-6 flex flex-col gap-3">
@@ -120,7 +118,7 @@ export default function LandingPage() {
       </section>
 
       {/* Sign In */}
-      <section id="signin" className="max-w-6xl mx-auto px-4 pb-24 scroll-mt-24">
+      <section id="signin" className="px-4 md:px-8 pb-24 scroll-mt-24">
         <div className="max-w-md mx-auto card p-8 flex flex-col gap-6 shadow-float">
           <div>
             <h2 className="h-display text-4xl">

@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Navbar from '../components/Navbar';
 import { Icon } from '../components/ui';
 import SellerApplicationCard from '../components/SellerApplicationCard';
 import api from '../services/api';
@@ -85,11 +84,8 @@ export default function AdminDashboardPage() {
   }`;
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-4xl mx-auto px-4 py-10 mb-20">
-        <h1 className="h-display text-3xl md:text-4xl mb-6">Admin Dashboard</h1>
-
+    <div className="min-h-full">
+      <div className="max-w-5xl px-4 md:px-8 pt-2 pb-12">
         {/* Tabs */}
         <div className="mb-6 inline-flex flex-wrap gap-1 rounded-full bg-card p-1 ring-1 ring-line">
           <button className={TAB_CLS('applications')} onClick={() => setTab('applications')}>

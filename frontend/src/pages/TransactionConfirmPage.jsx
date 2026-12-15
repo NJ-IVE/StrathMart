@@ -1,5 +1,4 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { Bunting, PhoneIllustration } from '../components/ui';
 
 const STEPS = [
@@ -14,8 +13,7 @@ export default function TransactionConfirmPage() {
   const navigate = useNavigate();
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
+    <div className="min-h-full">
       <div className="max-w-md mx-auto mt-10 mb-20 px-4">
         <div className="card overflow-hidden shadow-float">
           {/* Illustration header, like Njia's "Report received" screen */}

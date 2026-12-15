@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { Icon } from '../components/ui';
 import api from '../services/api';
 
@@ -141,9 +140,8 @@ export default function CreateListingPage() {
 
   if (prefetching) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-12 animate-pulse flex flex-col gap-4">
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 animate-pulse flex flex-col gap-4">
           <div className="h-6 bg-soft rounded w-1/3" />
           <div className="h-10 bg-soft rounded" />
           <div className="h-24 bg-soft rounded" />
@@ -155,9 +153,8 @@ export default function CreateListingPage() {
 
   if (fetchError) {
     return (
-      <div className="min-h-screen bg-cream">
-        <Navbar />
-        <div className="max-w-2xl mx-auto px-4 py-16 text-center">
+      <div className="min-h-full">
+        <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 text-center">
           <p className="text-sm text-muted">{fetchError}</p>
           <button onClick={() => navigate('/listings/my')} className="mt-4 text-sm link">
             Back to my listings
@@ -168,13 +165,8 @@ export default function CreateListingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-10 mb-20">
-        <h1 className="h-display text-3xl md:text-4xl mb-6">
-          {isEditMode ? 'Edit listing' : 'Create a listing'}
-        </h1>
-
+    <div className="min-h-full">
+      <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12">
         <form onSubmit={handleSubmit} className="card p-6 flex flex-col gap-5">
 
           <InputField label="Title">

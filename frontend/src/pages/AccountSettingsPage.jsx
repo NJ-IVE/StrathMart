@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Navbar from '../components/Navbar';
 import { useAuth } from '../hooks/useAuth';
 import api from '../services/api';
 import PasswordInput from '../components/PasswordInput';
@@ -101,11 +100,8 @@ export default function AccountSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream">
-      <Navbar />
-      <div className="max-w-2xl mx-auto px-4 py-10 mb-20 flex flex-col gap-6">
-        <h1 className="h-display text-3xl md:text-4xl">Account Settings</h1>
-
+    <div className="min-h-full">
+      <div className="max-w-2xl px-4 md:px-8 pt-2 pb-12 flex flex-col gap-6">
         {/* Profile section */}
         <div className="card p-6 flex flex-col gap-4">
           <h2 className="text-xl font-bold text-ink">Profile details</h2>
